@@ -38,13 +38,22 @@ About the Demo Key:
 | **Wander** | Pick one or more types. **Area** sets where to look: home, Near me, the city centre, or any neighbourhood you search for and how far. **Filters** sets budget per person, distance, open now, rating and sort order. **Surprise me** picks one place for you. **Plan a day** builds brunch, something fun, a sunset spot and dinner close together and within budget; **swap** any stop. Every place shows the estimated ₹ per person, plus the distance, drive time and petrol cost from Bidadi. |
 | **Place** | Directions from home, Google Maps, Save, Share or Website, cost, and **Plan it**. |
 | **Plan it** | Set date, time, duration, people, cost and notes. **Also add to Apple Calendar** creates an event with the address, cost, a directions link and a *time to leave* alert based on the drive from Bidadi. |
-| **Plans** | Upcoming outings grouped by day. **Route** opens the whole day as one Google Maps route. **Calendar** adds the whole day. When an outing is over, tap **Mark as done** and enter what you spent. |
+| **Plans › Trips** | Multi-day trips with destination, dates, people, budget and who's coming. **Getting there** shows the real drive, petrol and tolls, with petrol, food and break stops along the way; tap a stop to add it to your route. Each day shows weather and sunset, its plans and stays. Also on each trip: **Add to this day**, stays (paste the booking text and the booking ID and amount are filled in), documents, **Check** (re-checks every place's hours and status and looks for clashes), and one tap to add the whole trip to Apple Calendar. |
+| **Plans** | Upcoming outings grouped by day, with the weather and any warnings. **Route** opens the whole day as one Google Maps route. **Calendar** adds the whole day. When an outing is over, tap **Mark as done** and enter what you spent. |
 | **Money** | Left to spend this month, a breakdown by type, what you spent, and outings still waiting for a spend entry. Change the budget in Settings. |
 | **Split** | Add friends (with their UPI IDs), log who paid and split equally or by exact amounts. See who owes whom, settle up, pay by UPI, send a reminder, or share a summary. A plan's **Split** button fills in the expense for you. |
-| **Saved** | Starred places, plus **+** to add a place from a Google Maps link. |
+| **Saved** | **Places** (starred), **Lists** (your own lists, no size limit, shareable), **Memories** (rating, would you go again, notes and photos for every outing you finish) and **Wallet** (tickets, bookings and ID saved on the phone, which open without signal). |
 | **Events** (chip) | Shows events you've added, and links to BookMyShow, District and Google. Copy an event's link, then tap **Add an event from a link**. |
 
 **Adding to Apple Calendar:** tapping it downloads a `.ics` calendar file. On iPhone, Safari asks to open it, then shows **Add to Calendar** / **Add All**. If you see a Download prompt instead, tap the file in **Downloads** to open it.
+
+## Accuracy checks built in
+
+- **Real drive times:** routes come from Google's route service (with traffic and toll estimates) when the Demo Key is added, otherwise from OpenStreetMap's free routing. Alerts use the real drive time plus your extra minutes.
+- **Warnings before you go:** a warning shows when a place is permanently or temporarily closed, closed that day, not open yet, or closing before your plan ends. It also flags plans that overlap or don't leave enough time to drive between them, and rain on outdoor plans.
+- **Re-check:** any Google place can be re-checked live; a trip's **Check** button re-checks every place in it.
+- **Weather** comes from Open-Meteo (free) for up to 16 days ahead, including sunset time.
+- Anything estimated is marked ≈, and every place shows where its information came from and when it was last checked.
 
 ## 5. Add places from Google Maps
 
@@ -73,7 +82,7 @@ icon-*.png            app icons
 
 ## Safety
 
-- The app doesn't load any code from other websites. It only sends requests to Google's Places API (if you added a key) and OpenStreetMap's Overpass API, to fetch places.
+- The app doesn't load any code from other websites. It only sends requests to fetch data: Google's Places and Routes APIs (if you added a key), OpenStreetMap (places, routes and stops), Nominatim (finding areas) and Open-Meteo (weather).
 - Your key and data never leave your phone except in those place searches.
 - The only permission it asks for is your location, and only when you choose **Near me** or **Use my current location**.
 
