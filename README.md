@@ -1,6 +1,6 @@
-# Wander: plan outings in Bengaluru
+# Wander: plan outings in any city
 
-A free web app for your iPhone that works like a native app. Browse cafés, restaurants, gaming, shopping, attractions, nature, nightlife, movies and arts, road trips and events. Filter by budget, distance, rating and open now. Plan outings, add them to Apple Calendar, open directions in Google Maps, and track what you spend each month.
+A free web app for your iPhone that works like a native app. Browse cafés, restaurants, gaming, shopping, attractions, nature, nightlife, movies and arts, road trips and events in your city (set it in Settings; it starts as Bengaluru). Filter by budget, distance, rating and open now. Plan outings, add them to Apple Calendar, open directions in Google Maps, and track what you spend each month.
 
 - **No server, no sign-in, no ads.** It's 6 files on GitHub Pages, which is free.
 - **Plans, saved places and settings are stored on your iPhone.** Use Settings › Back up now and then.
@@ -35,11 +35,12 @@ About the Demo Key:
 
 | | |
 |---|---|
-| **Wander** | Pick one or more types. **Area** sets where to look (Bidadi, Near me, or 11 neighbourhoods) and how far. **Filters** sets budget per person, distance, open now, rating and sort order. **Surprise me** picks one place for you. **Plan a day** builds brunch, something fun, a sunset spot and dinner close together and within budget; **swap** any stop. Every place shows the estimated ₹ per person, plus the distance, drive time and petrol cost from Bidadi. |
+| **Wander** | Pick one or more types. **Area** sets where to look: home, Near me, the city centre, or any neighbourhood you search for and how far. **Filters** sets budget per person, distance, open now, rating and sort order. **Surprise me** picks one place for you. **Plan a day** builds brunch, something fun, a sunset spot and dinner close together and within budget; **swap** any stop. Every place shows the estimated ₹ per person, plus the distance, drive time and petrol cost from Bidadi. |
 | **Place** | Directions from home, Google Maps, Save, Share or Website, cost, and **Plan it**. |
 | **Plan it** | Set date, time, duration, people, cost and notes. **Also add to Apple Calendar** creates an event with the address, cost, a directions link and a *time to leave* alert based on the drive from Bidadi. |
 | **Plans** | Upcoming outings grouped by day. **Route** opens the whole day as one Google Maps route. **Calendar** adds the whole day. When an outing is over, tap **Mark as done** and enter what you spent. |
 | **Money** | Left to spend this month, a breakdown by type, what you spent, and outings still waiting for a spend entry. Change the budget in Settings. |
+| **Split** | Add friends (with their UPI IDs), log who paid and split equally or by exact amounts. See who owes whom, settle up, pay by UPI, send a reminder, or share a summary. A plan's **Split** button fills in the expense for you. |
 | **Saved** | Starred places, plus **+** to add a place from a Google Maps link. |
 | **Events** (chip) | Shows events you've added, and links to BookMyShow, District and Google. Copy an event's link, then tap **Add an event from a link**. |
 
