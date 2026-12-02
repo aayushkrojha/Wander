@@ -150,6 +150,12 @@ WanderPlan picks out the place names (numbered lists, 📍 pins, @handles, headi
 
 **Like a Chrome extension:** in Settings › Save places from anywhere, copy the bookmark. Add it as a bookmark in Chrome or Safari, on a computer or your iPhone. On any blog, tap the bookmark and WanderPlan opens with that page's places.
 
+## Measured from where you are
+
+Distances, drive times, petrol, "leave by" times, directions, best order and Google Maps routes are all worked out from **your current location**. The app asks for location permission once and updates it when you reopen it. To measure from home instead, open **Settings › Measure from › Home**. If location is blocked, the app uses home until you allow it in iPhone Settings › Privacy & Security › Location Services › Safari Websites.
+
+On a trip, future days are measured from your stay. On the day itself, they're measured from wherever you are.
+
 ## Files
 
 ```
