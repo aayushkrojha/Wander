@@ -203,6 +203,8 @@ sliders:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><
 loc:'<path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>',
 chev:'<path d="m9 5.5 6.5 6.5L9 18.5"/>',
 down:'<path d="m6 9 6 6 6-6"/>',
+route:'<circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H16a3.5 3.5 0 0 0 0-7H8a3.5 3.5 0 0 1 0-7h7.5"/>',
+magic:'<path d="m4 20 11-11"/><path d="m14 4 .8 2.2L17 7l-2.2.8L14 10l-.8-2.2L11 7l2.2-.8z"/><path d="m19 12 .5 1.5L21 14l-1.5.5L19 16l-.5-1.5L17 14l1.5-.5z"/>',
 back:'<path d="M15 5.5 8.5 12l6.5 6.5"/>',
 wallet:'<rect x="3" y="6" width="18" height="14" rx="3"/><path d="M3 10.5h18M16 15h2"/><path d="M6 6l9-3 1.5 3"/>',
 bookmark:'<path d="M6.5 3.5h11v17L12 16.6l-5.5 3.9z"/>',
@@ -285,7 +287,6 @@ function download(name,text,type){const a=document.createElement('a');a.href=URL
 const mapsSearch=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
 function mapsUrl(p){if(safeUrl(p.mapsUrl))return p.mapsUrl;let u=mapsSearch([p.name,p.address||cfg.city.name].filter(Boolean).join(', '));if(p.gid)u+='&query_place_id='+encodeURIComponent(p.gid);return u}
 function dirUrl(p){const away=p.tripId&&typeof originFor==='function'&&originFor(p.tripId,p.date).away;let u='https://www.google.com/maps/dir/?api=1&travelmode=driving'+(away?'':'&origin='+cfg.home.lat+','+cfg.home.lng);if(p.stops&&p.stops.length)u+='&waypoints='+encodeURIComponent(p.stops.slice(0,8).map(x=>x.lat+','+x.lng).join('|'));u+='&destination='+(p.lat!=null?p.lat+','+p.lng:encodeURIComponent(p.name+', '+(p.address||cfg.city.name)));if(p.gid)u+='&destination_place_id='+encodeURIComponent(p.gid);return u}
-function routeUrl(stops){const pts=stops.filter(s=>s.lat!=null);if(!pts.length)return'';const ll=s=>s.lat+','+s.lng;let u='https://www.google.com/maps/dir/?api=1&travelmode=driving&origin='+cfg.home.lat+','+cfg.home.lng+'&destination='+ll(pts[pts.length-1]);if(pts.length>1)u+='&waypoints='+encodeURIComponent(pts.slice(0,-1).slice(0,9).map(ll).join('|'));return u}
 function coordsFromUrl(u){for(const re of[/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/,/@(-?\d+\.\d+),(-?\d+\.\d+)/,/[?&](?:q|query|ll|destination)=(-?\d+\.\d+),\s*(-?\d+\.\d+)/]){const m=(u||'').match(re);if(m)return{lat:+m[1],lng:+m[2]}}return null}
 function nameFromUrl(u){let m=(u||'').match(/\/maps\/place\/([^/@?]+)/);if(m)return decodeURIComponent(m[1].replace(/\+/g,' '));m=(u||'').match(/[?&]q(?:uery)?=([^&]+)/);if(m&&!/^-?\d/.test(m[1]))return decodeURIComponent(m[1].replace(/\+/g,' '));m=(u||'').match(/(?:bookmyshow\.com\/(?:[^/]+\/)?events|district\.in\/events|insider\.in)\/([a-z0-9-]+)/i);if(m)return m[1].replace(/-+[a-z]{2,3}\d+$/i,'').replace(/-/g,' ').replace(/\b\w/g,c=>c.toUpperCase());return''}
 
@@ -383,7 +384,8 @@ function vWander(){
       const what=S.q||S.cats.filter(k=>!CAT[k].manual).map(k=>CAT[k].l.toLowerCase()).join(' and ');
       h+=`<div class="sh">Not finding it?</div><div class="list">
         <a class="row" href="${esc(mapsSearch(what+' near '+(S.area==='me'&&S.me?S.me.lat+','+S.me.lng:pt.n+', '+cfg.city.name)))}" target="_blank" rel="noopener"><span class="ic" style="--c:#34C759">${I('map')}</span><span class="ct"><span class="t">Search in Google Maps</span><span class="s">${esc(what)} near ${esc(pt.n)}</span></span><span class="chev">${I('chev')}</span></a>
-        <button class="row" data-act="addplace"><span class="ic" style="--c:#007AFF">${I('plus')}</span><span class="ct"><span class="t">Add a place manually</span><span class="s">Paste a Google Maps link</span></span><span class="chev">${I('chev')}</span></button></div>`}}
+        <button class="row" data-act="addplace"><span class="ic" style="--c:#007AFF">${I('plus')}</span><span class="ct"><span class="t">Add a place manually</span><span class="s">Paste a Google Maps link</span></span><span class="chev">${I('chev')}</span></button>
+        <button class="row" data-act="find"><span class="ic" style="--c:#AF52DE">${I('magic')}</span><span class="ct"><span class="t">Find places in a post</span><span class="s">From a caption, article or message</span></span><span class="chev">${I('chev')}</span></button></div>`}}
   if(!cfg.key)h+=`<div class="foot" style="margin-top:14px">Using free OpenStreetMap data. Add your Google Maps Demo Key in Settings for Google's listings, ratings and price levels.</div>`;
   return h}
 function eventsBlock(){const up=plans.filter(p=>p.cat==='event'&&p.status!=='done'&&p.date>=today()).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
@@ -408,7 +410,7 @@ function vPlans(){
   if(!L.length)return h+`<div class="empty" style="margin-top:16px"><span class="ic" style="--c:var(--blue)">${I('cal')}</span><b>${S.plansSeg==='up'?'No plans yet':'Nothing done yet'}</b>${S.plansSeg==='up'?'Find something in Wander and tap Plan it, let the app plan a whole day, or start a trip.':'Finished plans show here with what you spent.'}</div>${S.plansSeg==='up'?`<div class="btns"><button class="btn" data-act="planday">${I('sparkle')}Plan a day</button><button class="btn sec" data-act="tripedit" data-id="new">${I('suitcase')}New trip</button></div>`:''}`;
   const days={};L.forEach(p=>(days[p.date]=days[p.date]||[]).push(p));
   for(const[d,ps]of Object.entries(days)){const loc=ps.find(p=>p.lat!=null);
-    h+=`<div class="sh"><span>${esc(dayLbl(d))}</span>${S.plansSeg==='up'?`<span style="display:flex;gap:14px">${ps.some(p=>p.lat!=null)?`<a href="${esc(routeUrl(ps))}" target="_blank" rel="noopener">Route</a>`:''}<button data-act="icsday" data-d="${d}">Calendar</button></span>`:''}</div>`;
+    h+=`<div class="sh"><span>${esc(dayLbl(d))}</span>${S.plansSeg==='up'?`<span style="display:flex;gap:14px">${ps.filter(p=>p.lat!=null&&!PINNED(p)).length>1?`<button data-act="optimize" data-d="${d}">Best order</button>`:''}${ps.some(p=>p.lat!=null)?`<button data-act="gmapsday" data-d="${d}">Maps</button>`:''}<button data-act="icsday" data-d="${d}">Calendar</button></span>`:''}</div>`;
     if(S.plansSeg==='up'&&loc)h+=`<div class="daywx">${wxTag(loc.lat,loc.lng,d,ps.some(p=>p.cat==='nature')?'sun':'')}</div>`;
     h+=`<div class="list">${ps.map(p=>planRow(p,true)).join('')}</div>`}
   return h}
@@ -439,9 +441,11 @@ function vSaved(){const seg=S.savedSeg;
   <div class="seg four">${[['places','Places'],['lists','Lists'],['memories','Memories'],['wallet','Wallet']].map(([k,l])=>`<button class="${seg===k?'on':''}" data-act="sseg" data-k="${k}">${l}</button>`).join('')}</div>`;
   if(seg==='lists')return h+vLists();if(seg==='memories')return h+vMemories();if(seg==='wallet')return h+vWallet();
   const L=Object.values(saved).sort((a,b)=>(b.savedAt||0)-(a.savedAt||0));
-  if(!L.length)return h+`<div class="empty" style="margin-top:12px"><span class="ic" style="--c:var(--orange)">${I('star')}</span><b>Nothing saved yet</b>Tap the star on any place in Wander, or add one from a Google Maps link.</div><div class="btns"><button class="btn" data-act="addplace">${I('paste')}Paste a Google Maps link</button></div>`;
+  if(!L.length)return h+`<div class="empty" style="margin-top:12px"><span class="ic" style="--c:var(--orange)">${I('star')}</span><b>Nothing saved yet</b>Tap the star on any place in Wander, add one from a Google Maps link, or pull every place out of an Instagram post or blog.</div><div class="btns"><button class="btn" data-act="find">${I('magic')}Find places in a post</button><button class="btn sec" data-act="addplace">${I('paste')}Paste a Google Maps link</button></div>`;
   const groups={};L.forEach(p=>(groups[p.cat]=groups[p.cat]||[]).push(p));
+  h+=`<div class="list" style="margin-top:12px"><button class="row" data-act="find"><span class="ic" style="--c:#AF52DE">${I('magic')}</span><span class="ct"><span class="t">Find places in a post</span><span class="s">Paste a caption, article link or message</span></span><span class="chev">${I('chev')}</span></button></div>`;
   for(const c of CATS)if(groups[c.k])h+=`<div class="sh">${esc(c.l)} · ${groups[c.k].length}</div><div class="list">${groups[c.k].map(p=>placeRow(p,'s')).join('')}</div>`;
+  h+=`<div class="btns"><button class="btn sec" data-act="savedmaps">${I('map')}Export to Google Maps</button></div>`;
   return h}
 
 /* ---------------------------------------------------------------- sheets */
@@ -591,6 +595,8 @@ function sheetSettings(){openSheet(`${navBar('Settings','Save','savecfg')}
   <div class="sh">Shared plans (free)</div><div class="list"><div class="frow"><label for="sburl">Project URL</label><input id="sburl" value="${esc(cfg.sb?.url||'')}" placeholder="https://xxxx.supabase.co" autocapitalize="off" autocorrect="off"></div>
    <div class="frow"><label for="sbkey">Anon key</label><input id="sbkey" type="password" value="${esc(cfg.sb?.key||'')}" placeholder="Paste public anon key" autocomplete="off"></div>
    <button class="row plain blue" data-act="sbsql">Show the one-time setup</button><button class="row plain blue" data-act="sbtest">Test connection</button></div>
+  <div class="sh">Save places from anywhere</div><div class="list"><button class="row plain blue" data-act="bmcopy">Copy the "Save to WanderPlan" bookmark</button></div>
+  <div class="foot">Add it as a bookmark in Chrome or Safari (paste it as the address). On any blog or listicle, tap the bookmark and WanderPlan opens with the places from that page. Selecting text first sends just that part.</div>
   <div class="foot" id="sbres">Needed for live RSVPs, votes and shared entry info. Uses your own free Supabase project, so your plans stay yours.</div>
   <div class="sh">Car</div><div class="list"><div class="frow"><label for="sm">Mileage</label><input id="sm" type="number" inputmode="decimal" step="0.5" value="${cfg.kmpl}"><span class="unit">km/l</span></div>
    <div class="frow"><label for="sf">Petrol price</label><input id="sf" type="number" inputmode="decimal" step="0.5" value="${cfg.fuel}"><span class="unit">₹/l</span></div></div>
@@ -841,14 +847,14 @@ function sheetTrip(id){const t=trips.find(x=>x.id===id);if(!t)return;const m=tri
   const docsT=docs.filter(d=>d.tripId===id);const mem=friends.filter(f=>(t.members||[]).includes(f.id));
   let h=`${navDone()}<div class="ptitle">${esc(t.name)}</div><div class="psub">${esc(fmtRange(t.start,t.end))}${t.dest?.name?' · '+esc(t.dest.name):''} · ${t.people} ${t.people>1?'people':'person'}</div>
    <div class="acts"><button class="act" data-act="tripics" data-id="${esc(id)}">${I('cal')}Calendar</button>${t.dest?.lat!=null?`<a class="act" href="${esc(dirUrl({...t.dest,stops:t.stops}))}" target="_blank" rel="noopener">${I('nav')}Drive</a>`:''}
-    <button class="act" data-act="tripsplit" data-id="${esc(id)}">${I('people')}Split</button><button class="act" data-act="tripcheck" data-id="${esc(id)}">${I('refresh')}Check</button><button class="act" data-act="tripedit" data-id="${esc(id)}">${I('sliders')}Edit</button></div>
+    <button class="act" data-act="tripmaps" data-id="${esc(id)}">${I('map')}Maps</button><button class="act" data-act="tripsplit" data-id="${esc(id)}">${I('people')}Split</button><button class="act" data-act="tripcheck" data-id="${esc(id)}">${I('refresh')}Check</button><button class="act" data-act="tripedit" data-id="${esc(id)}">${I('sliders')}Edit</button></div>
    <div class="hero" style="margin-top:14px"><div class="k">${m.budget?'Planned against budget':'Planned so far'}</div><div class="n ${m.budget&&m.planned>m.budget?'over':''}" style="font-size:32px;line-height:38px">${inr(m.planned)}${m.budget?`<small style="font-size:17px;font-weight:500;color:var(--l2)"> of ${inr(m.budget)}</small>`:''}</div>
     ${m.budget?`<div class="meter"><i style="width:${Math.min(m.planned/m.budget,1)*100}%;${m.planned>m.budget?'background:var(--red)':''}"></i></div>`:''}<div class="f">${inr(m.planned/Math.max(t.people,1))} per person · plans, stays${t.route?', petrol and tolls':''}${m.shared?` · ${inr(m.shared)} logged in Split`:''}</div></div>
    ${mem.length?`<div class="foot" style="margin-top:10px">With ${esc(mem.map(f=>f.name).join(', '))}</div>`:''}
    <div id="tcheck"></div>`;
   if(far)h+=`<div class="sh">Getting there</div><div class="list"><div class="row plain" data-route="${cfg.home.lat},${cfg.home.lng},${t.dest.lat},${t.dest.lng}" data-on="trip" data-trip="${esc(id)}" data-when="${esc(t.start+'T07:00:00+05:30')}"><span class="ct"><span class="t">Finding the best route…</span></span></div></div><div data-stops="${cfg.home.lat},${cfg.home.lng},${t.dest.lat},${t.dest.lng}" data-owner="trip:${esc(id)}"></div>`;
   for(const d of tripDays(t)){const dp=ps.filter(p=>p.date===d).sort((a,b)=>a.time.localeCompare(b.time));const ins=(t.stays||[]).filter(s=>s.checkin===d),outs=(t.stays||[]).filter(s=>s.checkout===d);const loc=dp.find(p=>p.lat!=null)||t.dest||cfg.home;
-    h+=`<div class="sh"><span>${esc(dayLbl(d))}</span></div><div class="daywx">${wxTag(loc.lat,loc.lng,d,'sun')}</div><div class="list">`;
+    h+=`<div class="sh"><span>${esc(dayLbl(d))}</span>${dp.length?`<span style="display:flex;gap:14px">${dp.filter(p=>p.lat!=null&&!PINNED(p)).length>1?`<button data-act="optimize" data-d="${d}">Best order</button>`:''}${dp.some(p=>p.lat!=null)?`<button data-act="gmapsday" data-d="${d}">Maps</button>`:''}</span>`:''}</div><div class="daywx">${wxTag(loc.lat,loc.lng,d,'sun')}</div><div class="list">`;
     h+=outs.map(s=>`<button class="row" data-act="stay" data-trip="${esc(id)}" data-id="${esc(s.id)}"><span class="time">${t12(s.outTime||'11:00')}</span><span class="ic" style="--c:#8E8E93">${I('bed')}</span><span class="ct"><span class="t">Check out</span><span class="s">${esc(s.name)}</span></span><span class="chev">${I('chev')}</span></button>`).join('');
     h+=dp.map(p=>planRow(p)).join('');
     h+=ins.map(s=>`<button class="row" data-act="stay" data-trip="${esc(id)}" data-id="${esc(s.id)}"><span class="time">${t12(s.inTime||'14:00')}</span><span class="ic" style="--c:#5856D6">${I('bed')}</span><span class="ct"><span class="t">Check in</span><span class="s">${esc(s.name)}${s.cost?' · '+inr(s.cost):''}</span></span><span class="chev">${I('chev')}</span></button>`).join('');
@@ -886,7 +892,7 @@ function vLists(){let h=lists.length?`<div class="list" style="margin-top:12px">
 const LCOL=['#FF9500','#FF2D55','#5856D6','#34C759','#30B0C7','#AF52DE','#A2845E'];
 function sheetList(id){const l=lists.find(x=>x.id===id);if(!l)return;
   openSheet(`${navDone()}<div class="ptitle">${esc(l.name)}</div><div class="psub">${l.items.length} place${l.items.length===1?'':'s'}</div>
-   <div class="acts"><button class="act" data-act="listshare" data-id="${esc(id)}">${I('link')}Share</button><button class="act" data-act="listren" data-id="${esc(id)}">${I('sliders')}Rename</button><button class="act" data-act="listdel" data-id="${esc(id)}">${I('trash')}Delete</button></div>
+   <div class="acts"><button class="act" data-act="listshare" data-id="${esc(id)}">${I('link')}Share</button><button class="act" data-act="listmaps" data-id="${esc(id)}">${I('map')}Maps</button><button class="act" data-act="listren" data-id="${esc(id)}">${I('sliders')}Rename</button><button class="act" data-act="listdel" data-id="${esc(id)}">${I('trash')}Delete</button></div>
    ${l.items.length?`<div class="list" style="margin-top:14px">${l.items.map(p=>placeRow(p,'l')).join('')}</div>`:`<div class="empty" style="margin-top:14px">Open any place and tap List to add it here.</div>`}`)}
 function sheetPickList(pid){const p=S.known[pid]||saved[pid]||lists.flatMap(l=>l.items).find(i=>i.id===pid);if(!p)return;
   openSheet(`${navDone('Add to list')}<div class="psub" style="margin-bottom:12px">${esc(p.name)}</div><div class="list">${lists.map(l=>`<button class="row plain" data-act="listtoggle" data-id="${esc(l.id)}" data-pid="${esc(pid)}"><span class="ic" style="--c:${l.color}">${I('list')}</span><span class="ct"><span class="t">${esc(l.name)}</span></span>${l.items.some(i=>i.id===pid)?`<span class="blue">${I('check')}</span>`:''}</button>`).join('')}</div>
@@ -971,7 +977,7 @@ begin
 end $$;
 grant execute on function wl_get(text), wl_save_group(text,text,jsonb), wl_respond(text,text,jsonb), wl_get_fact(text), wl_put_fact(text,jsonb) to anon;`;
 const sbConf=()=>S.guestSb||(cfg.sb&&cfg.sb.url&&cfg.sb.key?cfg.sb:null);
-async function rpc(fn,args){const c=sbConf();if(!c)throw new Error('Shared plans are not set up');
+async function rpc(fn,args,conf){const c=conf||sbConf();if(!c)throw new Error('Shared plans are not set up');
   const r=await timed(`${c.url.replace(/\/+$/,'')}/rest/v1/rpc/${fn}`,{method:'POST',headers:{apikey:c.key,Authorization:'Bearer '+c.key,'Content-Type':'application/json'},body:JSON.stringify(args)},12000);
   if(!r.ok){let m='';try{m=(await r.json()).message||''}catch{}throw new Error(`Couldn't reach your shared space (${r.status})${m?': '+m.slice(0,120):''}`)}return r.json()}
 const b64u={enc:s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),dec:s=>decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/'))))};
@@ -980,22 +986,22 @@ const devId=()=>{let d=LS.get('dev','');if(!d){d=longId(16);LS.set('dev',d)}retu
 const appUrl=()=>location.origin+location.pathname;
 
 /* ---------------------------------------------------------------- group plans (host side) */
-function groupLink(g){const c=sbConf();if(c&&g.live)return `${appUrl()}#join=${g.id}.${b64u.enc(c.url)}.${b64u.enc(c.key)}`;
-  const slim={t:g.title,h:g.host,n:g.notes,pp:g.pp,u:g.upi,d:g.dates,v:g.venues.map(v=>({name:v.name,address:v.address,lat:v.lat,lng:v.lng,mapsUrl:v.mapsUrl})),k:g.tasks.map(t=>t.text),f:g.final};
+function groupLink(g){const c=gConf(g);if(c&&g.live)return `${appUrl()}#join=${g.id}.${b64u.enc(c.url)}.${b64u.enc(c.key)}`;
+  const slim={t:g.title,h:g.host,n:g.notes,pp:g.pp,u:g.upi,d:g.dates,v:g.venues.map(v=>({name:v.name,address:v.address,lat:v.lat,lng:v.lng,mapsUrl:v.mapsUrl})),k:g.tasks.map(t=>t.text),f:g.final,s:(g.stops||[]).map(x=>({name:x.name,address:x.address,lat:x.lat,lng:x.lng,cat:x.cat,dur:x.dur}))};
   return `${appUrl()}#view=${b64u.enc(JSON.stringify(slim))}`}
 const gWhen=d=>d?`${dayLbl(d.d)}${d.t?' · '+t12(d.t).replace(/<\/?small>/g,' ').trim():''}`:'';
-function shareMsg(g){const f=g.final;const what=f?`It's on! ${gWhen(g.dates[f.d])}${g.venues[f.v]?' at '+g.venues[f.v].name:''}`:g.dates.length>1||g.venues.length>1?'Vote for the date and place':'Are you in?';
+function shareMsg(g){const f=g.final;const what=f?`It's on! ${gWhen(gD(g,f.d))}${gV(g,f.v)?' at '+gV(g,f.v).name:''}`:g.dates.length>1||g.venues.length>1?'Vote for the date and place':'Are you in?';
   return `${g.title}\n${what}${g.pp?`\n≈ ${inr(g.pp)} per person`:''}\n${groupLink(g)}`}
 function vInvites(){const L=[...groups].sort((a,b)=>(b.created||0)-(a.created||0));
   if(!L.length)return `<div class="empty" style="margin-top:16px"><span class="ic" style="--c:#34C759">${I('people')}</span><b>Plan together, not in the group chat</b>Send one link. Friends say if they're in, vote on dates and places, pick tasks and chip in by UPI, with no app needed.</div><div class="btns"><button class="btn" data-act="gnew">${I('plus')}New group plan</button></div>${sbConf()?'':`<div class="foot">For live RSVPs and votes, connect a free shared space in Settings › Shared plans. Without it, links are read-only and replies come back on WhatsApp.</div>`}`;
-  return `<div class="list" style="margin-top:16px">${L.map(g=>{const c=g.cache||{};return `<button class="row" data-act="group" data-id="${esc(g.id)}"><span class="ic" style="--c:#34C759">${I('people')}</span><span class="ct"><span class="t">${esc(g.title)}</span><span class="s">${g.final?'Locked in · '+esc(gWhen(g.dates[g.final.d])):g.dates.length?esc(g.dates.length>1?g.dates.length+' date options':gWhen(g.dates[0])):'No date yet'}</span><span class="m">${g.live?`${c.in||0} in · ${c.maybe||0} maybe · ${c.out||0} out`:'Link only · replies on WhatsApp'}</span></span><span class="chev">${I('chev')}</span></button>`}).join('')}</div><div class="btns"><button class="btn sec" data-act="gnew">${I('plus')}New group plan</button></div>`}
+  return `<div class="list" style="margin-top:16px">${L.map(g=>{const c=g.cache||{};return `<button class="row" data-act="group" data-id="${esc(g.id)}"><span class="ic" style="--c:#34C759">${I('people')}</span><span class="ct"><span class="t">${esc(g.title)}</span><span class="s">${g.final?'Locked in · '+esc(gWhen(gD(g,g.final.d))):g.dates.length?esc(g.dates.length>1?g.dates.length+' date options':gWhen(g.dates[0])):'No date yet'}</span><span class="m">${g.live?`${c.in||0} in · ${c.maybe||0} maybe · ${c.out||0} out${g.co?' · co-planning':''}`:'Link only · replies on WhatsApp'}</span></span><span class="chev">${I('chev')}</span></button>`}).join('')}</div><div class="btns"><button class="btn sec" data-act="gnew">${I('plus')}New group plan</button></div>`}
 function newGroup(pref={}){return{id:longId(14),secret:longId(24),live:!!sbConf(),title:pref.title||'',host:cfg.me.name&&cfg.me.name!=='You'?cfg.me.name:'',upi:cfg.me.upi||'',notes:'',pp:pref.pp||'',
-  dates:pref.date?[{d:pref.date,t:pref.time||'19:00'}]:[{d:nextSat(),t:'19:00'}],venues:pref.venue?[pref.venue]:[],tasks:[],final:null,created:Date.now(),cache:null,planId:pref.planId||''}}
+  dates:pref.date?[{id:'d'+uid(),d:pref.date,t:pref.time||'19:00'}]:[{id:'d'+uid(),d:nextSat(),t:'19:00'}],venues:pref.venue?[{...pref.venue}]:[],tasks:[],stops:[],final:null,created:Date.now(),cache:null,planId:pref.planId||''}}
 const gDatesHtml=e=>e.dates.map((d,i)=>`<div class="frow"><input type="date" data-gd="${i}" value="${esc(d.d)}" style="text-align:left;color:var(--blue)"><input type="time" data-gt="${i}" value="${esc(d.t||'')}" style="flex:none;width:100px"><button class="red" data-act="gdel" data-k="dates" data-i="${i}" aria-label="Remove">${I('trash')}</button></div>`).join('')||'<div class="frow"><span class="s">No date yet</span></div>';
 const gVenuesHtml=e=>e.venues.map((v,i)=>`<div class="frow"><span class="ct"><span class="t">${esc(v.name)}</span>${v.address?`<span class="s">${esc(v.address)}</span>`:''}</span><button class="red" data-act="gdel" data-k="venues" data-i="${i}" aria-label="Remove">${I('trash')}</button></div>`).join('')||'<div class="frow"><span class="s">Optional: add one, or a few to vote on</span></div>';
 const gTasksHtml=e=>e.tasks.map((t,i)=>`<div class="frow"><span class="ct"><span class="t">${esc(t.text)}</span></span><button class="red" data-act="gdel" data-k="tasks" data-i="${i}" aria-label="Remove">${I('trash')}</button></div>`).join('');
 function gRedraw(){const e=S.gEdit;$('gdates').innerHTML=gDatesHtml(e);$('gvenues').innerHTML=gVenuesHtml(e);$('gtasklist').innerHTML=gTasksHtml(e)}
-function sheetGroupEdit(g){S.gEdit=JSON.parse(JSON.stringify(g));const e=S.gEdit;const quick=[...Object.values(saved),...lists.flatMap(l=>l.items)].filter((x,i,a)=>a.findIndex(y=>y.id===x.id)===i).slice(0,8);
+function sheetGroupEdit(g){S.gEdit=gNorm(JSON.parse(JSON.stringify(g)));const e=S.gEdit;const quick=[...Object.values(saved),...lists.flatMap(l=>l.items)].filter((x,i,a)=>a.findIndex(y=>y.id===x.id)===i).slice(0,8);
   openSheet(`${navBar(groups.some(x=>x.id===e.id)?'Edit group plan':'New group plan','Save','gsave')}
    <div class="list" style="margin-top:6px"><div class="frow"><label for="gt">What</label><input id="gt" value="${esc(e.title)}" placeholder="Priya's birthday dinner"></div>
     <div class="frow"><label for="gh">From</label><input id="gh" value="${esc(e.host)}" placeholder="Your name"></div></div>
@@ -1007,7 +1013,7 @@ function sheetGroupEdit(g){S.gEdit=JSON.parse(JSON.stringify(g));const e=S.gEdit
     <div class="frow"><label for="gu">Your UPI ID</label><input id="gu" value="${esc(e.upi)}" placeholder="name@okicici" autocapitalize="off" autocorrect="off"></div></div><div class="foot">Friends can pay their share by UPI and mark it as paid.</div>
    <div class="sh">Who brings what</div><div class="list"><div id="gtasklist">${gTasksHtml(e)}</div><div class="frow"><input id="gtnew" placeholder="Add a task: cake, speaker, ice…" style="text-align:left" enterkeyhint="done"><button class="blue" data-act="gaddtask" aria-label="Add task">${I('plus')}</button></div></div>
    <div class="sh">Note</div><div class="list"><div class="frow tall"><textarea id="gn" placeholder="Dress code, parking, what to bring">${esc(e.notes||'')}</textarea></div></div>
-   <div class="btns"><button class="btn" data-act="gsave">Save and get link</button>${groups.some(x=>x.id===e.id)?`<button class="btn danger" data-act="gremove" data-id="${esc(e.id)}">Delete group plan</button>`:''}</div>`,sh=>{
+   <div class="btns"><button class="btn" data-act="gsave">Save and get link</button>${groups.some(x=>x.id===e.id)?`<button class="btn danger" data-act="gremove" data-id="${esc(e.id)}">${e.co?'Leave this plan':'Delete group plan'}</button>`:''}</div>`,sh=>{
      sh.oninput=ev=>{const t=ev.target;if(t.dataset.gd!=null)e.dates[+t.dataset.gd].d=t.value;if(t.dataset.gt!=null)e.dates[+t.dataset.gt].t=t.value};
      $('gtnew').addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();addGTask()}});
      $('gvform').onsubmit=async ev=>{ev.preventDefault();const q=$('gvq').value.trim();if(!q)return;$('gvres').innerHTML='<div class="foot">Searching…</div>';
@@ -1016,53 +1022,57 @@ function addGTask(){const v=$('gtnew').value.trim();if(!v)return;S.gEdit.tasks.p
 function grabGroupForm(){const e=S.gEdit;e.title=$('gt').value.trim();e.host=$('gh').value.trim();e.pp=+$('gpp').value||0;e.upi=$('gu').value.trim();e.notes=$('gn').value.trim();
   const nt=$('gtnew')?.value.trim();if(nt){e.tasks.push({id:uid(),text:nt})}return e}
 async function saveGroup(){const e=grabGroupForm();if(!e.title)return toast('What is the plan?');if(e.host){cfg.me.name=e.host;persist()}if(e.upi&&!cfg.me.upi){cfg.me.upi=e.upi}
-  e.dates=e.dates.filter(d=>d.d).sort((a,b)=>(a.d+a.t).localeCompare(b.d+b.t));const i=groups.findIndex(x=>x.id===e.id);if(i>=0)groups[i]=e;else groups.push(e);persist();
-  if(e.live){try{await pushGroup(e)}catch(err){toast(String(err.message||err).slice(0,80))}}closeSheet();setTimeout(()=>sheetGroup(e.id),330);render()}
-const groupDoc=g=>({title:g.title,host:g.host,notes:g.notes,pp:g.pp,upi:g.upi,dates:g.dates,venues:g.venues.map(v=>({name:v.name,address:v.address||'',lat:v.lat??null,lng:v.lng??null,mapsUrl:v.mapsUrl||'',gid:v.gid||''})),tasks:g.tasks,final:g.final});
-async function pushGroup(g){const ok=await rpc('wl_save_group',{p_id:g.id,p_secret:g.secret,p_data:groupDoc(g)});if(ok===false)throw new Error("Couldn't save the shared plan")}
-function tally(g,resp){const t={in:0,maybe:0,out:0,heads:0,paid:0,d:g.dates.map(()=>0),v:g.venues.map(()=>0),claims:{}};
+  e.dates=e.dates.filter(d=>d.d).sort((a,b)=>(a.d+a.t).localeCompare(b.d+b.t));const i=groups.findIndex(x=>x.id===e.id);if(i>=0)groups[i]=e;else groups.push(e);
+  e.dirty=true;persist();if(e.live){try{await pushGroup(e)}catch(err){toast('Saved here. '+String(err.message||err).slice(0,70))}}closeSheet();setTimeout(()=>sheetGroup(e.id),330);render()}
+function tally(g,resp){const t={in:0,maybe:0,out:0,heads:0,paid:0,d:g.dates.map(()=>0),v:g.venues.map(()=>0),claims:{},sug:[]};
   for(const r of resp){const x=r.data||{};if(x.status==='in'){t.in++;t.heads+=1+(+x.plus||0)}else if(x.status==='maybe')t.maybe++;else if(x.status==='out')t.out++;
-    (x.dv||[]).forEach(i=>{if(t.d[i]!=null)t.d[i]++});(x.vv||[]).forEach(i=>{if(t.v[i]!=null)t.v[i]++});(x.tasks||[]).forEach(id=>t.claims[id]=r.name);t.paid+=+x.paid||0}return t}
-async function sheetGroup(id){const g=groups.find(x=>x.id===id);if(!g)return;let resp=[];let err='';
-  if(g.live){try{const j=await rpc('wl_get',{p_id:id});resp=j.responses||[];g.cache={...tally(g,resp),at:Date.now()};persist()}catch(e){err=String(e.message||e)}}
+    const ix=(arr,k)=>typeof k==='number'?k:arr.findIndex(y=>y.id===k);(x.dv||[]).forEach(k=>{const i=ix(g.dates,k);if(t.d[i]!=null)t.d[i]++});(x.vv||[]).forEach(k=>{const i=ix(g.venues,k);if(t.v[i]!=null)t.v[i]++});(x.sug||[]).forEach(q=>t.sug.push({...q,by:r.name}));(x.tasks||[]).forEach(id=>t.claims[id]=r.name);t.paid+=+x.paid||0}return t}
+async function sheetGroup(id,o={}){const g=groups.find(x=>x.id===id);if(!g)return;gNorm(g);let resp=S.gResp&&S.openGroup===id?S.gResp:[];let err='';
+  if(g.live&&!o.skipFetch){try{const j=o.data||await syncGroup(g);resp=j?.responses||[];g.cache={...tally(g,resp),at:Date.now()};persist()}catch(e){err=String(e.message||e)}}
+  S.gResp=resp;S.gSig=stable(resp.map(r=>[r.name,r.at]));
   const t=tally(g,resp);const top=(arr)=>arr.length?arr.indexOf(Math.max(...arr)):-1;
   const bar=(n,max)=>`<div class="meter sm"><i style="width:${max?n/max*100:0}%;background:#34C759"></i></div>`;const maxD=Math.max(1,...t.d),maxV=Math.max(1,...t.v);
-  const expected=(+g.pp||0)*t.heads;
-  openSheet(`${navDone()}<div class="ptitle">${esc(g.title)}</div><div class="psub">${g.final?`Locked in: ${esc(gWhen(g.dates[g.final.d]))}${g.venues[g.final.v]?' · '+esc(g.venues[g.final.v].name):''}`:g.live?'Live: replies show up here':'Read-only link: replies come on WhatsApp'}</div>
-   <div class="acts"><a class="act" href="https://wa.me/?text=${encodeURIComponent(shareMsg(g))}" target="_blank" rel="noopener">${I('link')}WhatsApp</a><button class="act" data-act="gcopy" data-id="${esc(id)}">${I('paste')}Copy link</button><button class="act" data-act="gedit" data-id="${esc(id)}">${I('sliders')}Edit</button>${g.live?`<button class="act" data-act="group" data-id="${esc(id)}">${I('refresh')}Refresh</button>`:''}</div>
+  const expected=(+g.pp||0)*t.heads;const fd=g.final&&gD(g,g.final.d),fv=g.final&&gV(g,g.final.v);
+  const sugs=t.sug.filter(q=>!g.venues.some(v=>sig(v.name).join()===sig(q.name).join())&&!(g.stops||[]).some(v=>sig(v.name).join()===sig(q.name).join()));
+  const html=`${navDone()}<div id="gview"></div><div class="ptitle">${esc(g.title)}</div><div class="psub">${g.final?`Locked in: ${esc(gWhen(fd))}${fv?' · '+esc(fv.name):''}`:g.live?'Live: changes and replies show up here by themselves':'Read-only link: replies come on WhatsApp'}${g.live&&g.by&&g.at?`<br><span style="font-size:13px">Last change by ${esc(g.by)}, ${ago(g.at)}</span>`:''}</div>
+   <div class="acts"><a class="act" href="https://wa.me/?text=${encodeURIComponent(shareMsg(g))}" target="_blank" rel="noopener">${I('link')}Invite</a><button class="act" data-act="gcopy" data-id="${esc(id)}">${I('paste')}Copy link</button>${g.live?`<button class="act" data-act="coplan" data-id="${esc(id)}">${I('people')}Co-plan</button>`:''}<button class="act" data-act="gedit" data-id="${esc(id)}">${I('sliders')}Edit</button></div>
    ${err?`<div class="note">${esc(err)}</div>`:''}
    ${g.live?`<div class="hero" style="margin-top:14px;display:grid;grid-template-columns:repeat(3,1fr);text-align:center;gap:4px"><div><div class="n" style="font-size:30px;line-height:36px;color:var(--green)">${t.in}</div><div class="f">In${t.heads>t.in?` (+${t.heads-t.in})`:''}</div></div><div><div class="n" style="font-size:30px;line-height:36px;color:var(--orange)">${t.maybe}</div><div class="f">Maybe</div></div><div><div class="n" style="font-size:30px;line-height:36px;color:var(--l2)">${t.out}</div><div class="f">Out</div></div></div>`:''}
-   ${g.dates.length?`<div class="sh">Dates</div><div class="list">${g.dates.map((d,i)=>`<div class="row plain"><span class="ct"><span class="t">${esc(gWhen(d))}${g.final&&g.final.d===i?' ✓':''}</span>${g.live&&g.dates.length>1?bar(t.d[i],maxD):''}</span>${g.live&&g.dates.length>1?`<span class="val">${t.d[i]}</span>`:''}</div>`).join('')}</div>`:''}
-   ${g.venues.length?`<div class="sh">Places</div><div class="list">${g.venues.map((v,i)=>`<div class="row plain"><span class="ct"><span class="t">${esc(v.name)}${g.final&&g.final.v===i?' ✓':''}</span><span class="s">${esc(v.address||'')}</span>${g.live&&g.venues.length>1?bar(t.v[i],maxV):''}</span>${g.live&&g.venues.length>1?`<span class="val">${t.v[i]}</span>`:''}</div>`).join('')}</div>`:''}
+   ${g.dates.length?`<div class="sh">Dates</div><div class="list">${g.dates.map((d,i)=>`<div class="row plain"><span class="ct"><span class="t">${esc(gWhen(d))}${g.final&&g.final.d===d.id?' ✓':''}</span>${g.live&&g.dates.length>1?bar(t.d[i],maxD):''}</span>${g.live&&g.dates.length>1?`<span class="val">${t.d[i]}</span>`:''}</div>`).join('')}</div>`:''}
+   ${g.venues.length?`<div class="sh">Places</div><div class="list">${g.venues.map((v,i)=>`<div class="row plain"><span class="ct"><span class="t">${esc(v.name)}${g.final&&g.final.v===v.id?' ✓':''}</span><span class="s">${esc(v.address||'')}</span>${g.live&&g.venues.length>1?bar(t.v[i],maxV):''}</span>${g.live&&g.venues.length>1?`<span class="val">${t.v[i]}</span>`:''}</div>`).join('')}</div>`:''}
+   ${sugs.length?`<div class="sh">Suggested by friends</div><div class="list">${sugs.map(q=>`<div class="row plain"><span class="ct"><span class="t">${esc(q.name)}</span><span class="s">from ${esc(q.by)}</span></span><button class="blue" data-act="gsugv" data-id="${esc(id)}" data-n="${esc(q.name)}" data-u="${esc(q.url||'')}" style="font-size:15px;padding:6px">Vote</button><button class="blue" data-act="gsugs" data-id="${esc(id)}" data-n="${esc(q.name)}" data-u="${esc(q.url||'')}" style="font-size:15px;padding:6px">Stop</button></div>`).join('')}</div>`:''}
+   ${stopsHtml(g,true)}
    ${g.tasks.length?`<div class="sh">Who brings what</div><div class="list">${g.tasks.map(k=>`<div class="row plain"><span class="ct"><span class="t">${esc(k.text)}</span></span><span class="val ${t.claims[k.id]?'pos':''}">${esc(t.claims[k.id]||'Nobody yet')}</span></div>`).join('')}</div>`:''}
-   ${g.live&&resp.length?`<div class="sh">Replies</div><div class="list">${resp.sort((a,b)=>String(b.at).localeCompare(String(a.at))).map(r=>{const x=r.data||{};return `<div class="row plain"><span class="ct"><span class="t">${esc(r.name)}${+x.plus?` +${+x.plus}`:''}</span><span class="s">${x.status==='in'?'In':x.status==='maybe'?'Maybe':x.status==='out'?'Out':'—'}${x.eta?' · '+esc(x.eta):''}${x.note?' · '+esc(x.note):''}</span></span>${+x.paid?`<span class="val pos">${inr(x.paid)} paid</span>`:''}</div>`}).join('')}</div>
+   ${g.live&&resp.length?`<div class="sh">Replies</div><div class="list">${resp.slice().sort((a,b)=>String(b.at).localeCompare(String(a.at))).map(r=>{const x=r.data||{};return `<div class="row plain"><span class="ct"><span class="t">${esc(r.name)}${+x.plus?` +${+x.plus}`:''}</span><span class="s">${x.status==='in'?'In':x.status==='maybe'?'Maybe':x.status==='out'?'Out':'—'}${x.eta?' · '+esc(x.eta):''}${x.note?' · '+esc(x.note):''}</span></span>${+x.paid?`<span class="val pos">${inr(x.paid)} paid</span>`:''}</div>`}).join('')}</div>
      ${g.pp?`<div class="foot">${inr(t.paid)} received of ${inr(expected)} expected (${t.heads} ${t.heads===1?'person':'people'} × ${inr(g.pp)}).</div>`:''}`:''}
-   ${!g.final&&(g.dates.length||g.venues.length)?`<div class="sh">Lock it in</div><div class="list">${g.dates.length?`<div class="frow"><label for="gfd">Date</label><select id="gfd">${g.dates.map((d,i)=>`<option value="${i}" ${i===top(t.d)?'selected':''}>${esc(gWhen(d))}</option>`).join('')}</select></div>`:''}${g.venues.length?`<div class="frow"><label for="gfv">Place</label><select id="gfv">${g.venues.map((v,i)=>`<option value="${i}" ${i===top(t.v)?'selected':''}>${esc(v.name)}</option>`).join('')}</select></div>`:''}</div>
-     <div class="btns"><button class="btn" data-act="glock" data-id="${esc(id)}">${I('check')}Lock in and add to Plans</button></div><div class="foot">Friends see the final date and place, with a button to add it to their calendar.</div>`:''}
-   ${g.final?`<div class="btns"><a class="btn" href="https://wa.me/?text=${encodeURIComponent(shareMsg(g))}" target="_blank" rel="noopener">${I('link')}Send final details on WhatsApp</a><button class="btn sec" data-act="gunlock" data-id="${esc(id)}">Reopen voting</button></div>`:''}`);
-  S.openGroup=id}
-async function lockGroup(id){const g=groups.find(x=>x.id===id);const di=$('gfd')?+$('gfd').value:0,vi=$('gfv')?+$('gfv').value:-1;g.final={d:di,v:vi};
-  const d=g.dates[di]||{d:nextSat(),t:'19:00'},v=g.venues[vi];const heads=Math.max(g.cache?.heads||0,1);
-  const p=v?{...v,id:v.id||v.placeId||'m:'+uid(),cat:v.cat||'food',pp:+g.pp||v.pp||0}:{id:'m:'+uid(),name:g.title,cat:'event',pp:+g.pp||0};
-  const rec={id:uid(),placeId:p.id,name:v?`${g.title} · ${v.name}`:g.title,cat:p.cat,address:v?.address||'',lat:v?.lat??null,lng:v?.lng??null,gid:v?.gid||'',mapsUrl:v?.mapsUrl||'',link:'',date:d.d,time:d.t||'19:00',dur:CAT[p.cat]?.d||120,
-    people:heads,pp:+g.pp||0,fuel:0,km:0,driveMin:0,notes:g.notes||'',status:'planned',spent:0,created:Date.now(),groupId:g.id,tripId:tripFor(d.d)?.id||'',stops:[]};
-  if(g.planId)plans=plans.filter(x=>x.id!==g.planId);plans.push(rec);g.planId=rec.id;persist();if(g.live){try{await pushGroup(g)}catch(e){toast(String(e.message||e).slice(0,80))}}
-  download(`${g.title.replace(/[^\w ]+/g,'').slice(0,40)||'plan'}.ics`,ics([rec]),'text/calendar');toast('Locked in and added to Plans');sheetGroup(id)}
+   ${!g.final&&(g.dates.length||g.venues.length)?`<div class="sh">Lock it in</div><div class="list">${g.dates.length?`<div class="frow"><label for="gfd">Date</label><select id="gfd">${g.dates.map((d,i)=>`<option value="${esc(d.id)}" ${i===top(t.d)?'selected':''}>${esc(gWhen(d))}</option>`).join('')}</select></div>`:''}${g.venues.length?`<div class="frow"><label for="gfv">Place</label><select id="gfv">${g.venues.map((v,i)=>`<option value="${esc(v.id)}" ${i===top(t.v)?'selected':''}>${esc(v.name)}</option>`).join('')}</select></div>`:''}</div>
+     <div class="btns"><button class="btn" data-act="glock" data-id="${esc(id)}">${I('check')}Lock in and add to Plans</button></div><div class="foot">Friends see the final date and place${(g.stops||[]).length?' and the stops':''}, with a button to add it to their calendar.</div>`:''}
+   ${g.final?`<div class="btns"><a class="btn" href="https://wa.me/?text=${encodeURIComponent(shareMsg(g))}" target="_blank" rel="noopener">${I('link')}Send final details on WhatsApp</a><button class="btn sec" data-act="gunlock" data-id="${esc(id)}">Reopen voting</button></div>`:''}`;
+  const sh=$('sheet');if(o.silent&&!sh.hidden&&S.openGroup===id){const sc=sh.scrollTop;sh.innerHTML='<div class="grab"></div>'+html;sh.scrollTop=sc;bindGroupSheet(id)}else openSheet(html,()=>bindGroupSheet(id));
+  S.openGroup=id;if(g.live)startPoll(id)}
+async function lockGroup(id){const g=groups.find(x=>x.id===id);gNorm(g);const di=$('gfd')?$('gfd').value:(g.dates[0]?.id??null),vi=$('gfv')?$('gfv').value:null;g.final={d:di,v:vi};
+  const d=gD(g,di)||{d:nextSat(),t:'19:00'},v=gV(g,vi);const heads=Math.max(g.cache?.heads||0,1);
+  if(v&&!(g.stops||[]).some(s=>s.id===v.id)&&(g.stops||[]).length)g.stops=[toStop(v),...g.stops];
+  const base={link:'',people:heads,pp:+g.pp||0,fuel:0,km:0,driveMin:0,notes:g.notes||'',status:'planned',spent:0,created:Date.now(),groupId:g.id,tripId:tripFor(d.d)?.id||'',stops:[]};
+  let recs;if((g.stops||[]).length){const mm=stopMins(g);recs=g.stops.map((s,i)=>({...base,id:uid(),placeId:s.id,name:`${g.title} · ${s.name}`,cat:s.cat||'food',address:s.address||'',lat:s.lat??null,lng:s.lng??null,gid:s.gid||'',mapsUrl:s.mapsUrl||'',date:addDays(d.d,Math.floor(mm[i]/1440)),time:m2t(mm[i]),dur:+s.dur||CAT[s.cat]?.d||90,pp:i===0?+g.pp||0:0}))}
+  else{const p=v?{...v,cat:v.cat||'food'}:{cat:'event'};recs=[{...base,id:uid(),placeId:v?v.id:'m:'+uid(),name:v?`${g.title} · ${v.name}`:g.title,cat:p.cat,address:v?.address||'',lat:v?.lat??null,lng:v?.lng??null,gid:v?.gid||'',mapsUrl:v?.mapsUrl||'',date:d.d,time:d.t||'19:00',dur:CAT[p.cat]?.d||120}]}
+  plans=plans.filter(x=>x.groupId!==g.id&&x.id!==g.planId);plans.push(...recs);g.planId=recs[0].id;g.dirty=true;persist();if(g.live){try{await pushGroup(g)}catch(e){toast(String(e.message||e).slice(0,80))}}
+  download(`${g.title.replace(/[^\w ]+/g,'').slice(0,40)||'plan'}.ics`,ics(recs),'text/calendar');toast(recs.length>1?`Locked in: ${recs.length} stops added to Plans`:'Locked in and added to Plans');sheetGroup(id,{skipFetch:true,silent:true})}
 
 /* ---------------------------------------------------------------- guest page (what friends see from the link) */
 async function bootGuest(){const h=location.hash;let m;
   if((m=h.match(/^#join=([a-z0-9]+)\.([\w-]+)\.([\w-]+)/))){try{S.guestSb={url:b64u.dec(m[2]),key:b64u.dec(m[3])}}catch{}S.guest={id:m[1],live:true,loading:true}}
-  else if((m=h.match(/^#view=([\w-]+)/))){try{const x=JSON.parse(b64u.dec(m[1]));S.guest={live:false,g:{title:x.t,host:x.h,notes:x.n,pp:x.pp,upi:x.u,dates:x.d||[],venues:x.v||[],tasks:(x.k||[]).map((t,i)=>({id:'t'+i,text:t})),final:x.f||null},resp:[]}}catch{S.guest={error:'This link looks broken. Ask for it again.'}}}
+  else if((m=h.match(/^#view=([\w-]+)/))){try{const x=JSON.parse(b64u.dec(m[1]));S.guest={live:false,g:{title:x.t,host:x.h,notes:x.n,pp:x.pp,upi:x.u,dates:x.d||[],venues:x.v||[],tasks:(x.k||[]).map((t,i)=>({id:'t'+i,text:t})),stops:x.s||[],final:x.f||null},resp:[]};gNorm(S.guest.g)}catch{S.guest={error:'This link looks broken. Ask for it again.'}}}
   else return false;
-  document.body.classList.add('guest');renderGuest();if(S.guest.live)loadGuest();return true}
+  document.body.classList.add('guest');renderGuest();if(S.guest.live){loadGuest();setInterval(()=>{const ae=document.activeElement;if(document.hidden||(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)))return;loadGuest()},15000)}return true}
 async function loadGuest(){try{const j=await rpc('wl_get',{p_id:S.guest.id});if(!j.group){S.guest={error:'This plan was deleted or the link is incomplete.'};return renderGuest()}
-    S.guest.g=j.group;S.guest.resp=j.responses||[];S.guest.loading=false;const me=S.guest.resp.find(r=>r.data?.dev===devId());if(me&&!S.guest.mine)S.guest.mine={name:me.name,...me.data}}
+    S.guest.g=gNorm(j.group);S.guest.resp=j.responses||[];S.guest.loading=false;const me=S.guest.resp.find(r=>r.data?.dev===devId());if(me&&!S.guest.mine)S.guest.mine={name:me.name,...me.data}}
   catch(e){S.guest.loading=false;S.guest.error=String(e.message||e)}renderGuest()}
 function renderGuest(){const G=S.guest,v=$('view');document.querySelector('.tabbar').style.display='none';
   if(G.error){v.innerHTML=`<div class="glogo"><img src="icon-192.png" alt="">WanderPlan</div><div class="empty" style="margin-top:20px">${esc(G.error)}</div>`;return}
   if(G.loading){v.innerHTML=`<div class="glogo"><img src="icon-192.png" alt="">WanderPlan</div><div class="list" style="margin-top:20px">${'<div class="skel"></div>'.repeat(3)}</div>`;return}
   const g=G.g,t=tally(g,G.resp||[]),me=G.mine||{name:LS.get('guestName',''),status:'',plus:0,dv:[],vv:[],tasks:[],paid:0,eta:'',note:''};G.mine=me;
-  const f=g.final,fd=f&&g.dates[f.d],fv=f&&g.venues[f.v];
+  const f=g.final,fd=f&&gD(g,f.d),fv=f&&gV(g,f.v);
   let h=`<div class="glogo"><img src="icon-192.png" alt="">WanderPlan</div><div class="kick" style="margin-top:14px">${esc(g.host?g.host+' invited you':"You're invited")}</div><h1 class="ptitle" style="font-size:32px;line-height:38px;margin:4px 0 6px">${esc(g.title)}</h1>${g.notes?`<div class="psub" style="white-space:pre-wrap">${esc(g.notes)}</div>`:''}`;
   if(f)h+=`<div class="hero" style="margin-top:14px"><div class="k">It's on</div><div class="n" style="font-size:26px;line-height:32px">${esc(gWhen(fd))}</div>${fv?`<div class="f" style="font-size:15px;margin-top:4px">${esc(fv.name)}${fv.address?' · '+esc(fv.address):''}</div>`:''}
     <div class="btns"><button class="btn" data-act="gics">${I('cal')}Add to my calendar</button>${fv?`<a class="btn sec" href="${esc('https://www.google.com/maps/dir/?api=1&destination='+(fv.lat!=null?fv.lat+','+fv.lng:encodeURIComponent(fv.name+', '+(fv.address||''))))}" target="_blank" rel="noopener">${I('nav')}Directions</a>`:''}</div></div>`;
@@ -1070,9 +1080,11 @@ function renderGuest(){const G=S.guest,v=$('view');document.querySelector('.tabb
   else{h+=`<div class="sh">You</div><div class="list"><div class="frow"><label for="gname">Your name</label><input id="gname" value="${esc(me.name||'')}" placeholder="Required" autocomplete="name"></div></div>
     <div class="seg" style="margin-top:12px">${[['in',"I'm in"],['maybe','Maybe'],['out',"Can't"]].map(([k,l])=>`<button class="${me.status===k?'on':''}" data-act="grsvp" data-k="${k}">${l}</button>`).join('')}</div>
     ${me.status==='in'?`<div class="list" style="margin-top:12px"><div class="frow"><label>Bringing someone</label><span style="flex:1"></span>${stepper('gplus',+me.plus||0).replace(/data-step="gplus"/g,'data-gstep="1"')}</div></div>`:''}`;
-    if(!f&&g.dates.length>1)h+=`<div class="sh">Which dates work? (pick all)</div><div class="list">${g.dates.map((d,i)=>`<button class="row plain" data-act="gvote" data-k="dv" data-i="${i}"><span class="ct"><span class="t">${esc(gWhen(d))}</span><span class="s">${t.d[i]} vote${t.d[i]===1?'':'s'}</span></span>${(me.dv||[]).includes(i)?`<span class="blue">${I('check')}</span>`:''}</button>`).join('')}</div>`;
+    if(!f&&g.dates.length>1)h+=`<div class="sh">Which dates work? (pick all)</div><div class="list">${g.dates.map((d,i)=>`<button class="row plain" data-act="gvote" data-k="dv" data-i="${esc(d.id)}"><span class="ct"><span class="t">${esc(gWhen(d))}</span><span class="s">${t.d[i]} vote${t.d[i]===1?'':'s'}</span></span>${(me.dv||[]).includes(d.id)?`<span class="blue">${I('check')}</span>`:''}</button>`).join('')}</div>`;
     else if(!f&&g.dates[0])h+=`<div class="sh">When</div><div class="list"><div class="row plain"><span class="ct"><span class="t">${esc(gWhen(g.dates[0]))}</span></span></div></div>`;
-    if(!f&&g.venues.length)h+=`<div class="sh">${g.venues.length>1?'Where? (pick all you like)':'Where'}</div><div class="list">${g.venues.map((x,i)=>`<div class="row plain"><button class="ct" data-act="gvote" data-k="vv" data-i="${i}" style="text-align:left"><span class="t">${esc(x.name)}</span><span class="s">${esc(x.address||'')}${g.venues.length>1?` · ${t.v[i]} vote${t.v[i]===1?'':'s'}`:''}</span></button>${g.venues.length>1&&(me.vv||[]).includes(i)?`<span class="blue">${I('check')}</span>`:''}<a class="blue" href="${esc(x.mapsUrl&&/^https:/.test(x.mapsUrl)?x.mapsUrl:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(x.name+', '+(x.address||'')))}" target="_blank" rel="noopener" style="padding:8px">${I('map')}</a></div>`).join('')}</div>`;
+    if(!f&&g.venues.length)h+=`<div class="sh">${g.venues.length>1?'Where? (pick all you like)':'Where'}</div><div class="list">${g.venues.map((x,i)=>`<div class="row plain"><button class="ct" data-act="gvote" data-k="vv" data-i="${esc(x.id)}" style="text-align:left"><span class="t">${esc(x.name)}</span><span class="s">${esc(x.address||'')}${g.venues.length>1?` · ${t.v[i]} vote${t.v[i]===1?'':'s'}`:''}</span></button>${g.venues.length>1&&(me.vv||[]).includes(x.id)?`<span class="blue">${I('check')}</span>`:''}<a class="blue" href="${esc(x.mapsUrl&&/^https:/.test(x.mapsUrl)?x.mapsUrl:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(x.name+', '+(x.address||'')))}" target="_blank" rel="noopener" style="padding:8px">${I('map')}</a></div>`).join('')}</div>`;
+    if((g.stops||[]).length)h+=stopsHtml(g,false);
+    h+=`<div class="sh">Suggest a place</div><div class="list">${(me.sug||[]).map((q,i)=>`<div class="row plain"><span class="ct"><span class="t">${esc(q.name)}</span></span><button class="red" data-act="gsugdel" data-i="${i}" style="padding:8px" aria-label="Remove">${I('trash')}</button></div>`).join('')}<div class="frow"><input id="gsug" value="${esc(G.sugDraft||'')}" placeholder="Name or Google Maps link" style="text-align:left" enterkeyhint="done" autocomplete="off"><button class="blue" data-act="gsugadd" aria-label="Add suggestion">${I('plus')}</button></div></div><div class="foot">${esc(g.host||'The host')} can add it to the vote or the stops.</div>`;
     if(g.tasks.length)h+=`<div class="sh">Who brings what</div><div class="list">${g.tasks.map(k=>{const who=t.claims[k.id];const mine=(me.tasks||[]).includes(k.id);return `<button class="row plain" data-act="gtask" data-id="${esc(k.id)}" ${who&&!mine?'disabled':''}><span class="ct"><span class="t">${esc(k.text)}</span><span class="s ${who?'pos':''}">${mine?'You':who?esc(who):'Tap to take it'}</span></span>${mine?`<span class="blue">${I('check')}</span>`:''}</button>`}).join('')}</div>`;
     if(g.pp)h+=`<div class="sh">Your share</div><div class="list"><div class="row plain"><span class="ct"><span class="t">${inr(g.pp*(1+(+me.plus||0)))}</span><span class="s">${inr(g.pp)} per person${+me.plus?` × ${1+(+me.plus)}`:''}</span></span>${g.upi?`<a class="btn" style="width:auto;min-height:40px;padding:0 14px;font-size:15px" href="${esc(upiLink(g.upi,g.host||'Host',g.pp*(1+(+me.plus||0)),g.title))}">Pay by UPI</a>`:''}</div>
       <div class="frow"><label for="gpaid">I've paid</label><input id="gpaid" type="number" inputmode="numeric" value="${+me.paid||''}" placeholder="0"><span class="unit">₹</span></div></div>${g.upi?`<div class="foot">UPI ID: ${esc(g.upi)}</div>`:''}`;
@@ -1083,9 +1095,199 @@ function renderGuest(){const G=S.guest,v=$('view');document.querySelector('.tabb
   h+=`<div class="foot" style="text-align:center;margin-top:26px">Made with WanderPlan</div>`;v.innerHTML=h}
 async function sendGuest(){const G=S.guest,me=G.mine;me.name=$('gname').value.trim().slice(0,40);if(!me.name)return toast('Add your name');if(!me.status)return toast("Choose In, Maybe or Can't");
   me.note=$('gnote').value.trim().slice(0,200);if($('gpaid'))me.paid=+$('gpaid').value||0;LS.set('guestName',me.name);
-  const data={status:me.status,plus:+me.plus||0,dv:me.dv||[],vv:me.vv||[],tasks:me.tasks||[],paid:me.paid||0,eta:me.eta||'',note:me.note,dev:devId()};
+  const data={status:me.status,plus:+me.plus||0,dv:me.dv||[],vv:me.vv||[],tasks:me.tasks||[],paid:me.paid||0,eta:me.eta||'',note:me.note,sug:(me.sug||[]).slice(0,5),dev:devId()};
   try{const ok=await rpc('wl_respond',{p_id:G.id,p_name:me.name,p_data:data});if(ok===false){$('gmsg').textContent='That name is already used by someone else. Add an initial, like "Rahul K".';return}
     G.sent=true;toast('Reply sent');await loadGuest()}catch(e){$('gmsg').textContent=String(e.message||e)}}
+
+/* ---------------------------------------------------------------- route optimizer (free: OSRM road times, estimate fallback) */
+const hm2m=t=>{const[h,m]=String(t||'10:00').split(':').map(Number);return(h||0)*60+(m||0)};
+const m2t=x=>{x=((Math.round(x)%1440)+1440)%1440;return pad(Math.floor(x/60))+':'+pad(x%60)};
+const PINNED=p=>p.cat==='event'||p.pinned;
+const estMin=km=>km<=20?km/22*60:20/22*60+(km-20)/40*60;
+async function matrix(pts){const n=pts.length;const est={km:pts.map(a=>pts.map(b=>hav(a,b)*1.35))};est.min=est.km.map(r=>r.map(estMin));
+  if(n<2)return{...est,src:'estimate'};
+  try{const r=await timed(`https://router.project-osrm.org/table/v1/driving/${pts.map(p=>(+p.lng).toFixed(5)+','+(+p.lat).toFixed(5)).join(';')}?annotations=duration,distance`,{},9000);
+    if(r.ok){const j=await r.json();if(j.code==='Ok'&&j.durations&&j.distances){
+      // OSRM gives real road distances but no traffic, so time uses the app's city-speed model on the road distance
+      const km=j.distances.map((row,i)=>row.map((m,k)=>m==null?est.km[i][k]:m/1000));const min=km.map(row=>row.map(estMin));
+      return{km,min,src:'roads'}}}}catch{}
+  return{...est,src:'estimate'}}
+function bestPerm(W,start,mov,end,extra){const cost=o=>{let c=0,p=start;for(const i of o){c+=W[p][i];p=i}return(end==null?c:c+W[p][end])+(extra?extra(o):0)};
+  if(mov.length<=1)return{order:mov.slice(),cost:cost(mov)};let best=mov.slice(),bc=cost(best);
+  if(mov.length<=8){const a=mov.slice(),c=new Array(a.length).fill(0);let i=0;while(i<a.length){if(c[i]<i){const j=i%2?c[i]:0;[a[j],a[i]]=[a[i],a[j]];const v=cost(a);if(v<bc-1e-6){bc=v;best=a.slice()}c[i]++;i=0}else{c[i]=0;i++}}return{order:best,cost:bc}}
+  let rest=mov.slice(),o=[],p=start;while(rest.length){rest.sort((x,y)=>W[p][x]-W[p][y]);p=rest.shift();o.push(p)}
+  let imp=true,guard=0;while(imp&&guard++<50){imp=false;for(let i=0;i<o.length-1;i++)for(let k=i+1;k<o.length;k++){const t=o.slice(0,i).concat(o.slice(i,k+1).reverse(),o.slice(k+1));if(cost(t)<cost(o)-1e-6){o=t;imp=true}}}
+  return{order:o,cost:cost(o)}}
+const legSum=(M,start,ord,end)=>{let p=start,km=0,min=0;for(const i of ord){km+=M.km[p][i];min+=M.min[p][i];p=i}if(end!=null){km+=M.km[p][end];min+=M.min[p][end]}return{km,min}};
+
+async function sheetOptimize(date){
+  const ps=plans.filter(p=>p.date===date&&p.status!=='done').sort((a,b)=>a.time.localeCompare(b.time));
+  const mov=ps.filter(p=>p.lat!=null&&!PINNED(p));const pinned=ps.filter(p=>PINNED(p));
+  if(mov.length<2)return toast(ps.length>1?'Only one place can move (events keep their time)':'Add at least two places on this day first');
+  const tid=(ps.find(p=>p.tripId)||{}).tripId;const o=originFor(tid,date);const origin={lat:o.lat,lng:o.lng,name:o.away?o.name:cfg.home.name};
+  openSheet(`${navDone('Best order')}<div class="psub" style="margin:4px 0 12px">${esc(dayLbl(date))} · from ${esc(origin.name)} and back</div><div class="list"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>`);
+  const M=await matrix([origin,...mov]);if($('sheet').hidden)return;
+  const slots=mov.map(p=>hm2m(p.time)).sort((a,b)=>a-b);const pins=pinned.map(p=>({s:hm2m(p.time),e:hm2m(p.time)+(+p.dur||90),p}));
+  const sched=ord=>{const times={},drv={},late=[];let prevEnd=null,prev=0,pen=0;
+    ord.forEach((ix,k)=>{const p=mov[ix-1];let dm=M.min[prev][ix];let t=k===0?slots[0]:Math.max(slots[k],Math.ceil((prevEnd+dm)/5)*5);const d=+p.dur||90;
+      for(const w of pins)if(t<w.e&&t+d>w.s){const back=w.p.lat!=null?estMin(hav(w.p,p)*1.35):15;t=Math.max(t,Math.ceil((w.e+back)/5)*5);if(w.p.lat!=null)dm=back}
+      if(t+Math.min(d,60)>1440+180)late.push(p.name);
+      const shift=Math.abs(t-hm2m(p.time));if(shift>150)pen+=(shift-150)*.6;            // keep brunch in the morning, drinks in the evening
+      if(p.cat==='night'&&t<12*60)pen+=900;                                              // no pubs before noon
+      if(p.periods&&p.periods.length&&hoursCheck(p.periods,date,m2t(t),d))pen+=900;      // closed at that time
+      times[p.id]=m2t(Math.min(t,1439));drv[p.id]=Math.round(dm);prevEnd=t+d;prev=ix});
+    return{times,drv,late,pen}};
+  const cur=mov.map((_,i)=>i+1),best=bestPerm(M.min,0,cur,0,o=>sched(o).pen);const A=legSum(M,0,cur,0),B=legSum(M,0,best.order,0);
+  const{times,drv,late}=sched(best.order);
+  
+  const same=best.order.every((ix,k)=>ix===cur[k]);const saveMin=A.min-B.min,saveKm=A.km-B.km;
+  S.opt={date,times,drv,km:B.km};const order=[...best.order.map(i=>mov[i-1]),...pinned.map(p=>({...p,_pin:1}))].sort((x,y)=>(x._pin?x.time:times[x.id]).localeCompare(y._pin?y.time:times[y.id]));
+  const row=(p,k)=>p._pin?`<div class="row plain"><span class="time">${t12(p.time)}</span><span class="ic" style="--c:${(CAT[p.cat]||CAT.sights).c}">${I((CAT[p.cat]||CAT.sights).ic)}</span><span class="ct"><span class="t">${esc(p.name)}</span><span class="s">Fixed time</span></span></div>`:`<div class="row plain"><span class="time">${t12(times[p.id])}</span><span class="ic" style="--c:${(CAT[p.cat]||CAT.sights).c}">${I((CAT[p.cat]||CAT.sights).ic)}</span><span class="ct"><span class="t">${esc(p.name)}</span><span class="s">${dur(drv[p.id])} drive${p.id===best.order.map(i=>mov[i-1])[0].id?' from '+esc(origin.name):''}${p.time!==times[p.id]?` · was ${t12(p.time).replace(/<\/?small>/g,' ').trim()}`:''}</span></span></div>`;
+  $('sheet').innerHTML=`<div class="grab"></div>${navDone('Best order')}<div class="psub" style="margin:4px 0 12px">${esc(dayLbl(date))} · from ${esc(origin.name)} and back</div>
+   <div class="hero"><div class="k">${same||saveMin<2?'Already the best order':'Save on the road'}</div>
+    <div class="n" style="font-size:30px;line-height:36px">${same||saveMin<2?dur(B.min)+' driving':dur(saveMin)+' less'}</div>
+    <div class="f">${same||saveMin<2?`${Math.round(B.km)} km in total · ≈ ${inr(fuelOf(B.km))} petrol`:`${Math.round(saveKm)} km and ≈ ${inr(fuelOf(saveKm))} petrol saved · ${dur(B.min)} driving in total instead of ${dur(A.min)}`}</div></div>
+   <div class="sh">${same?'Your order':'New order'}</div><div class="list">${order.map(row).join('')}</div>
+   ${late.length?`<div class="note"><b>Too much for one day.</b> ${esc(late.join(', '))} would start after 3 AM. Move ${late.length>1?'them':'it'} to another day first.</div>`:''}
+   ${pinned.length?`<div class="foot">${esc(pinned.map(p=>p.name).join(', '))} ${pinned.length>1?'keep their':'keeps its'} time.</div>`:''}
+   <div class="foot">${M.src==='roads'?'Road distances from OpenStreetMap, with time added for city traffic.':'Estimated from straight-line distance (the routing server was unreachable).'} Times keep your original slots and only move later when the drive needs it.</div>
+   <div class="btns">${same||saveMin<2||late.length?'':`<button class="btn" data-act="optapply">${I('check')}Use this order</button>`}<button class="btn sec" data-act="gmapsday" data-d="${date}" data-opt="1">${I('map')}Open in Google Maps</button></div>`}
+function applyOptimize(){const o=S.opt;if(!o)return;plans.forEach(p=>{if(o.times[p.id]){p.time=o.times[p.id];p.driveMin=o.drv[p.id]}});persist();closeSheet();toast('Plans reordered');render()}
+
+/* ---------------------------------------------------------------- export to Google Maps */
+const llOf=s=>s.lat!=null?(+s.lat).toFixed(6)+','+(+s.lng).toFixed(6):encodeURIComponent([s.name,s.address].filter(Boolean).join(', '));
+function gmapsDir(stops,o={}){const all=stops.filter(s=>s.lat!=null||s.name);if(o.back&&o.origin)all.push({...o.origin});const urls=[];let from=o.origin||null,i=0;
+  while(i<all.length){const seg=all.slice(i,i+10),dest=seg[seg.length-1],wp=seg.slice(0,-1);
+    let u='https://www.google.com/maps/dir/?api=1&travelmode=driving'+(from?'&origin='+llOf(from):'')+'&destination='+llOf(dest);if(dest.gid)u+='&destination_place_id='+encodeURIComponent(dest.gid);
+    if(wp.length){u+='&waypoints='+wp.map(llOf).join('%7C');if(wp.every(w=>w.gid))u+='&waypoint_place_ids='+wp.map(w=>encodeURIComponent(w.gid)).join('%7C')}
+    urls.push(u);from=dest;i+=10}
+  return urls}
+function routeUrl(stops){return gmapsDir(stops.filter(s=>s.lat!=null),{origin:cfg.home})[0]||''}
+const xml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
+function kmlDoc(name,items,line){const by={};items.filter(p=>p.lat!=null).forEach(p=>{const k=(CAT[p.cat]||CAT.sights).l;(by[k]=by[k]||[]).push(p)});
+  const pm=p=>`<Placemark><name>${xml(p.name)}</name><description>${xml([p.date?dayLbl(p.date)+(p.time?' · '+t12(p.time).replace(/<\/?small>/g,' ').trim():''):'',p.address,p.notes,mapsUrl(p)].filter(Boolean).join('\n'))}</description><Point><coordinates>${(+p.lng).toFixed(6)},${(+p.lat).toFixed(6)},0</coordinates></Point></Placemark>`;
+  const folders=Object.entries(by).slice(0,9).map(([k,ps])=>`<Folder><name>${xml(k)}</name>${ps.map(pm).join('')}</Folder>`).join('');
+  const route=line&&line.length>1?`<Folder><name>Route</name><Placemark><name>${xml(name)} route</name><Style><LineStyle><color>ff7a9e1a</color><width>4</width></LineStyle></Style><LineString><tessellate>1</tessellate><coordinates>${line.map(p=>(+p.lng).toFixed(6)+','+(+p.lat).toFixed(6)+',0').join(' ')}</coordinates></LineString></Placemark></Folder>`:'';
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${xml(name)}</name>${folders}${route}</Document></kml>`}
+function sheetMaps(title,stops,o={}){const loc=stops.filter(s=>s.lat!=null);if(!loc.length)return toast('None of these places has a location yet');
+  const origin=o.origin===null?null:(o.origin||{...cfg.home});S.exp={title,items:loc,line:o.ordered?[...(origin?[origin]:[]),...loc]:null};
+  const L=(urls,t,s,ic,c='#34C759')=>urls.map((u,i)=>`<a class="row" href="${esc(u)}" target="_blank" rel="noopener"><span class="ic" style="--c:${c}">${I(ic)}</span><span class="ct"><span class="t">${t}${urls.length>1?` · part ${i+1} of ${urls.length}`:''}</span><span class="s">${s}</span></span><span class="chev">${I('chev')}</span></a>`).join('');
+  openSheet(`${navDone('Google Maps')}<div class="psub" style="margin:4px 0 12px">${esc(title)} · ${loc.length} place${loc.length>1?'s':''}</div>
+   ${o.ordered?`<div class="sh">Directions through every stop</div><div class="list">${origin?L(gmapsDir(loc,{origin}),'From '+esc(origin.name||'home'),'In this order, turn by turn','nav')+L(gmapsDir(loc,{origin,back:true}),'Round trip','Ends back at '+esc(origin.name||'home'),'refresh','#007AFF'):''}${L(gmapsDir(loc,{}),'From where I am','Starts from your current location','loc','#FF9500')}</div>${loc.length>10?'<div class="foot">Google Maps takes up to 10 stops in one route, so this opens in parts.</div>':''}`:''}
+   <div class="sh">Keep the pins in Google Maps</div><div class="list"><button class="row" data-act="kml"><span class="ic" style="--c:#5856D6">${I('map')}</span><span class="ct"><span class="t">Download map file (.kml)</span><span class="s">Pins grouped by type${S.exp.line?', with the route drawn':''}</span></span><span class="chev">${I('chev')}</span></button></div>
+   <div class="foot">Then on <b>mymaps.google.com</b>: Create a new map › Import › choose the file. It shows up in the Google Maps app under Saved › Maps, so the whole plan is one tap away.</div>`)}
+function mapsForDay(date){const ps=plans.filter(p=>p.date===date&&p.status!=='done').sort((a,b)=>a.time.localeCompare(b.time));const tid=(ps.find(p=>p.tripId)||{}).tripId;const o=originFor(tid,date);
+  sheetMaps(dayLbl(date),ps,{ordered:true,origin:{lat:o.lat,lng:o.lng,name:o.away?o.name:cfg.home.name}})}
+
+/* ---------------------------------------------------------------- live co-planning (shared plans) */
+const stable=v=>v&&typeof v==='object'?Array.isArray(v)?'['+v.map(stable).join(',')+']':'{'+Object.keys(v).filter(k=>v[k]!==undefined).sort().map(k=>JSON.stringify(k)+':'+stable(v[k])).join(',')+'}':JSON.stringify(v??null);
+const same=(a,b)=>stable(a)===stable(b);
+const byKey=(arr,k)=>k==null||!arr?null:typeof k==='number'?arr[k]||null:arr.find(x=>x.id===k)||null;
+const gD=(g,k)=>byKey(g.dates,k),gV=(g,k)=>byKey(g.venues,k);
+function gNorm(g){if(!g)return g;g.dates=(g.dates||[]).map((d,i)=>({...d,id:d.id||'d'+i}));g.venues=(g.venues||[]).map((v,i)=>({...v,id:v.id||'v'+i}));g.tasks=(g.tasks||[]).map((t,i)=>({...t,id:t.id||'t'+i}));g.stops=(g.stops||[]).map((s,i)=>({...s,id:s.id||'s'+i}));
+  if(g.final&&(typeof g.final.d==='number'||typeof g.final.v==='number'))g.final={d:typeof g.final.d==='number'?g.dates[g.final.d]?.id??null:g.final.d,v:typeof g.final.v==='number'?g.venues[g.final.v]?.id??null:g.final.v};return g}
+const GFIELDS=['title','host','notes','pp','upi','final'],GARR=['dates','venues','tasks','stops'];
+function mergeArr(B,L,R){B=B||[];L=L||[];R=R||[];const bi=new Map(B.map(x=>[x.id,x])),li=new Map(L.map(x=>[x.id,x])),ri=new Map(R.map(x=>[x.id,x]));
+  const pick=id=>{const b=bi.get(id),l=li.get(id),r=ri.get(id);if(l&&r)return b&&!same(l,b)?l:r;if(l)return b?(same(l,b)?null:l):l;if(r)return b?null:r;return null};
+  const localOrder=!same(L.filter(x=>bi.has(x.id)).map(x=>x.id),B.filter(x=>li.has(x.id)).map(x=>x.id));
+  const base=localOrder?L:R,other=localOrder?R:L;const ids=[...base.map(x=>x.id),...other.map(x=>x.id).filter(id=>!base.some(x=>x.id===id))];
+  return ids.map(pick).filter(Boolean)}
+function mergeDoc(B,L,R){B=B||{};const out={...R};for(const f of GFIELDS)out[f]=!same(L[f],B[f])?L[f]:R[f];for(const a of GARR)out[a]=mergeArr(B[a],L[a],R[a]);return out}
+const gConf=g=>(g&&g.sb&&g.sb.url?g.sb:null)||sbConf();
+const groupDoc=g=>({title:g.title,host:g.host,notes:g.notes,pp:g.pp,upi:g.upi,dates:g.dates,
+  venues:g.venues.map(v=>({id:v.id,name:v.name,address:v.address||'',lat:v.lat??null,lng:v.lng??null,mapsUrl:v.mapsUrl||'',gid:v.gid||'',cat:v.cat||''})),tasks:g.tasks,
+  stops:(g.stops||[]).map(s=>({id:s.id,name:s.name,address:s.address||'',lat:s.lat??null,lng:s.lng??null,mapsUrl:s.mapsUrl||'',gid:s.gid||'',cat:s.cat||'',dur:+s.dur||0})),final:g.final||null});
+const adoptDoc=(g,doc)=>{for(const f of[...GFIELDS,...GARR])g[f]=JSON.parse(JSON.stringify(doc[f]??(GARR.includes(f)?[]:f==='final'?null:'')));g.rev=doc.rev||0;g.by=doc.by||'';g.at=doc.at||0;g.base=JSON.parse(JSON.stringify(doc))};
+async function pushGroup(g){gNorm(g);const c=gConf(g);let remote=null;try{const j=await rpc('wl_get',{p_id:g.id},c);remote=j.group?gNorm(j.group):null}catch{}
+  let doc=groupDoc(g);if(remote&&(remote.rev||0)!==(g.base?.rev||0))doc=mergeDoc(g.base||{},doc,remote);
+  doc.rev=(remote?.rev||g.rev||0)+1;doc.by=(cfg.me.name&&cfg.me.name!=='You'?cfg.me.name:g.host)||'';doc.at=Date.now();
+  const ok=await rpc('wl_save_group',{p_id:g.id,p_secret:g.secret,p_data:doc},c);if(ok===false)throw new Error("Couldn't save the shared plan");adoptDoc(g,doc);g.dirty=false;persist();return doc}
+async function syncGroup(g){if(!g.live)return null;const j=await rpc('wl_get',{p_id:g.id},gConf(g));
+  if(j.group){const r=gNorm(j.group);if(g.dirty){await pushGroup(g)}else if((r.rev||0)!==(g.base?.rev||0)||!g.base){adoptDoc(g,r)}}return j}
+const editLink=g=>{const c=gConf(g);return c?`${appUrl()}#plan=${g.id}.${g.secret}.${b64u.enc(c.url)}.${b64u.enc(c.key)}`:''};
+async function joinAsPlanner(m){const id=m[1],secret=m[2];let c;try{c={url:b64u.dec(m[3]),key:b64u.dec(m[4])}}catch{return toast('That link looks broken')}
+  try{const r=await timed(`${c.url.replace(/\/+$/,'')}/rest/v1/rpc/wl_get`,{method:'POST',headers:{apikey:c.key,Authorization:'Bearer '+c.key,'Content-Type':'application/json'},body:JSON.stringify({p_id:id})},12000);
+    const j=await r.json();if(!j.group)return toast('That plan was deleted');let g=groups.find(x=>x.id===id);
+    if(!g){g={id,secret,live:true,co:true,created:Date.now(),cache:null,planId:''};groups.push(g)}g.secret=secret;g.live=true;if(!cfg.sb||cfg.sb.url!==c.url)g.sb=c;
+    adoptDoc(g,gNorm(j.group));if(!cfg.me.name||cfg.me.name==='You'){}persist();S.tab='plans';S.plansSeg='invites';render();toast("You're a co-planner now");setTimeout(()=>sheetGroup(id),300)}
+  catch(e){toast("Couldn't open the plan: "+String(e.message||e).slice(0,60))}}
+// computed times for a shared plan's stops
+function stopMins(g){const d=gD(g,g.final?.d)||g.dates[0];let t=hm2m(d?.t||'19:00'),prev=null;return(g.stops||[]).map(s=>{if(prev&&prev.lat!=null&&s.lat!=null)t=Math.ceil((t+estMin(hav(prev,s)*1.35))/5)*5;const at=t;t+=+s.dur||Math.min(CAT[s.cat]?.d||90,120);prev=s;return at})}
+const stopTimes=g=>stopMins(g).map(m2t);
+function stopsHtml(g,edit){const st=g.stops||[];if(!st.length&&!edit)return'';const tm=stopTimes(g);
+  return `<div class="sh"><span>Stops</span>${st.length>1?`<span style="display:flex;gap:14px">${edit?`<button data-act="gsopt" data-id="${esc(g.id)}">Best order</button>`:''}<button data-act="gsmaps" data-id="${esc(g.id)}">Google Maps</button></span>`:''}</div>
+   <div class="list">${st.map((s,i)=>`<div class="row plain"><span class="time">${t12(tm[i])}</span><span class="ic" style="--c:${(CAT[s.cat]||CAT.food).c}">${I((CAT[s.cat]||CAT.food).ic)}</span><span class="ct"><span class="t">${esc(s.name)}</span>${s.address?`<span class="s">${esc(s.address)}</span>`:''}</span>${edit?`${i?`<button class="blue" data-act="gsup" data-id="${esc(g.id)}" data-s="${esc(s.id)}" aria-label="Move up" style="padding:8px;transform:rotate(180deg)">${I('down')}</button>`:''}<button class="red" data-act="gsdel" data-id="${esc(g.id)}" data-s="${esc(s.id)}" aria-label="Remove" style="padding:8px">${I('trash')}</button>`:''}</div>`).join('')||'<div class="row plain"><span class="ct"><span class="s">Plan the night: dinner, then drinks, then dessert. Everyone with the link sees it.</span></span></div>'}</div>
+   ${edit?`<form class="search" id="gsform" style="margin-top:10px">${I('plus')}<input id="gsq" type="search" placeholder="Add a stop" enterkeyhint="search" autocomplete="off"></form><div id="gsres"></div>${g.venues.filter(v=>!st.some(s=>s.id===v.id)).length?`<div class="chips" style="margin-top:8px">${g.venues.filter(v=>!st.some(s=>s.id===v.id)).map(v=>`<button class="chip" style="--c:${(CAT[v.cat]||CAT.food).c}" data-act="gsaddv" data-id="${esc(g.id)}" data-v="${esc(v.id)}">${I('plus')}${esc(v.name)}</button>`).join('')}</div>`:''}<div class="foot">Times are estimated from the start time and drive between stops.</div>`:''}`}
+function bindGroupSheet(id){const f=$('gsform');if(!f)return;f.onsubmit=async ev=>{ev.preventDefault();const q=$('gsq').value.trim();if(!q)return;$('gsres').innerHTML='<div class="foot">Searching…</div>';
+  try{const r=await loadCat('search',areaPt(),40,q);$('gsres').innerHTML=r.items.length?`<div class="list" style="margin-top:8px">${r.items.slice(0,6).map(x=>`<button class="row plain" data-act="gsadd" data-id="${esc(id)}" data-p="${esc(x.id)}"><span class="ct"><span class="t">${esc(x.name)}</span><span class="s">${esc(x.address||x.type||'')}</span></span><span class="blue">${I('plus')}</span></button>`).join('')}</div>`:'<div class="foot">Nothing found. Check the spelling.</div>'}catch(err){$('gsres').innerHTML=`<div class="foot">${esc(String(err.message||err))}</div>`}}}
+async function gChange(id,fn,msg){const g=groups.find(x=>x.id===id);if(!g)return;fn(g);g.dirty=true;persist();await sheetGroup(id,{silent:true,skipFetch:true});if(g.live){try{await pushGroup(g);if(msg)toast(msg)}catch(e){toast('Saved here. '+String(e.message||e).slice(0,60))}}else if(msg)toast(msg)}
+const toStop=p=>({id:p.id||'s'+uid(),name:p.name,address:p.address||'',lat:p.lat??null,lng:p.lng??null,mapsUrl:p.mapsUrl||'',gid:p.gid||'',cat:p.cat||'food',dur:Math.min(CAT[p.cat]?.d||90,120)});
+async function optimizeStops(id){const g=groups.find(x=>x.id===id);const st=(g.stops||[]).filter(s=>s.lat!=null);if(st.length<3)return toast(st.length===2?'Two stops: there is only one way to go':'Add a few stops first');
+  toast('Finding the best order…');const M=await matrix(st);const cur=st.map((_,i)=>i).slice(1);const best=bestPerm(M.min,0,cur,null);const A=legSum(M,0,cur,null),B=legSum(M,0,best.order,null);
+  if(A.min-B.min<2)return toast('Already the best order');const order=[st[0],...best.order.map(i=>st[i])];const rest=(g.stops||[]).filter(s=>s.lat==null);
+  await gChange(id,x=>{x.stops=[...order,...rest]},`Reordered: ${dur(A.min-B.min)} less driving`)}
+let gPollT=null;
+function startPoll(id){clearInterval(gPollT);gPollT=setInterval(async()=>{const g=groups.find(x=>x.id===id);const sh=$('sheet');
+  if(!g||!g.live||sh.hidden||S.openGroup!==id||!$('gview')){clearInterval(gPollT);return}
+  const ae=document.activeElement;if(ae&&sh.contains(ae)&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName))return;
+  try{const before=(g.base?.rev||0)+'|'+S.gSig;const j=await syncGroup(g);const sig=stable((j?.responses||[]).map(r=>[r.name,r.at]));
+    if(before!==(g.base?.rev||0)+'|'+sig){persist();const sc=sh.scrollTop;await sheetGroup(id,{silent:true,data:j});sh.scrollTop=sc}}catch{}},8000)}
+const ago=ms=>{const m=Math.round((Date.now()-ms)/6e4);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'};
+function sheetCoplan(id){const g=groups.find(x=>x.id===id);const u=editLink(g);if(!u)return toast('Connect a shared space in Settings first');
+  openSheet(`${navDone('Co-planners')}<div class="psub" style="margin:4px 0 14px">People with this link can change everything with you: dates, places, stops, tasks and the final pick. Changes show up for everyone within a few seconds.</div>
+   <div class="list"><a class="row" href="https://wa.me/?text=${encodeURIComponent(`Help me plan "${g.title}" on WanderPlan:\n${u}`)}" target="_blank" rel="noopener"><span class="ic" style="--c:#34C759">${I('link')}</span><span class="ct"><span class="t">Send on WhatsApp</span><span class="s">Only to people who should edit</span></span><span class="chev">${I('chev')}</span></a>
+   <button class="row" data-act="gcopyedit" data-id="${esc(id)}"><span class="ic" style="--c:#007AFF">${I('paste')}</span><span class="ct"><span class="t">Copy edit link</span></span></button></div>
+   <div class="foot">Friends who should only reply get the normal invite link instead.</div>`)}
+
+/* ---------------------------------------------------------------- find places in a post, caption or web page */
+const STOPW=new Set('the a an and of in at on to for by with near cafe café coffee restaurant bar pub kitchen house bengaluru bangalore india road street main cross layout nagar'.split(' '));
+const sig=s=>String(s||'').toLowerCase().normalize('NFKD').replace(/[^\w\s]/g,' ').split(/\s+/).filter(w=>w.length>1&&!STOPW.has(w));
+function extractPlaces(text){const out=[];const seen=new Set();
+  const add=(s,why)=>{s=String(s||'').replace(/\[([^\]]+)\]\([^)]*\)/g,'$1').replace(/https?:\/\/\S+/g,'').replace(/[*_`~>#]+/g,'').replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu,' ').replace(/\s+/g,' ').trim().replace(/^[-–—•·:|,.\s]+|[-–—•·:|,.\s]+$/g,'');
+    if(s.length<3||s.length>70||/^\d+$/.test(s))return;const w=s.split(' ');if(w.length>8)return;
+    if(/^(the )?(best|top|our|my|your|how|why|what|when|where|price|prices|cost|timing|timings|address|location|menu|must[- ]try|follow|like|share|save|tag|dm|link|book|call|open|closed|rs|inr|₹|note|tip|tips|bonus|also|and|or|ps|p\.s|comment|subscribe|watch|read|click|swipe)\b/i.test(s))return;
+    const k=sig(s).join(' ');if(!k||seen.has(k))return;seen.add(k);out.push({q:s,why})};
+  for(const raw of text.split(/\n+/)){const l=raw.trim();if(!l)continue;let m;
+    for(const mm of l.matchAll(/📍\s*([^\n|•]+)/gu))add(mm[1].split(/\s+[–—|]\s+/)[0],'pin');
+    if((m=l.match(/^(?:#{1,4}\s*)?(?:\d{1,2}\s*[.)\]:-]|[•▪◦●○■□►➤➜→✅✔☑👉🔸🔹⭐🌟✨🍕🍔☕🍜🍣🍰🍷🍺🥂🎮🎳-]+)\s*(.+)$/u)))add(m[1].split(/\s+[–—|-]\s+|:\s|\s\(/)[0],'list');
+    else if((m=l.match(/^#{1,4}\s+(.+)$/)))add(m[1].split(/\s+[–—|-]\s+|:\s/)[0],'heading');
+    for(const mm of l.matchAll(/\*\*([^*]{3,60})\*\*/g))add(mm[1],'bold');
+    for(const mm of l.matchAll(/(?:^|\s)@([A-Za-z0-9._]{3,30})/g))if(!/^(gmail|yahoo|instagram|youtube)$/i.test(mm[1]))add(mm[1].replace(/[._]+/g,' '),'handle');
+    for(const mm of l.matchAll(/\b(?:at|visit|visited|try|tried|head to|went to|check out|from)\s+((?:[A-Z][\w'’&]*\.?)(?:\s+(?:[A-Z&][\w'’&]*|of|the|de|by|&)){0,5})/g))add(mm[1],'mention')}
+  return out.slice(0,24)}
+function matchScore(q,p){const a=sig(q),b=sig(p.name);if(!a.length||!b.length)return 0;const hit=b.filter(w=>a.some(x=>x===w||(x.length>3&&w.startsWith(x))||(w.length>3&&x.startsWith(w)))).length;
+  const squash=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'');const sq=squash(q.split(',')[0]),sn=squash(p.name);
+  return Math.max(hit/Math.min(b.length,a.length),sq.length>4&&(sq.includes(sn)||sn.includes(sq))?1:0)}
+function sheetFind(pref=''){S.found=null;openSheet(`${navDone('Find places')}<div class="psub" style="margin:4px 0 12px">Paste an Instagram caption, a "best cafés" article link, a YouTube description or a friend's message. WanderPlan picks out the places so you can save them.</div>
+  <div class="list"><div class="frow tall"><textarea id="fx" placeholder="Paste text or a link" style="min-height:110px">${esc(pref)}</textarea></div></div>
+  <div class="btns" style="grid-template-columns:1fr 2fr;display:grid"><button class="btn sec" data-act="findpaste">${I('paste')}Paste</button><button class="btn" data-act="findgo">${I('search')}Find places</button></div><div id="fout"></div>`,()=>{if(pref)findGo()})}
+async function findGo(){const raw=$('fx').value.trim();const out=$('fout');if(!raw)return toast('Paste some text or a link first');
+  out.innerHTML=`<div class="list" style="margin-top:14px"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>`;
+  const urls=raw.match(/https?:\/\/[^\s<>"')]+/g)||[];const mapsU=urls.filter(u=>/google\.[a-z.]+\/maps|maps\.google\.|maps\.app\.goo\.gl|goo\.gl\/maps/.test(u));const page=urls.find(u=>!mapsU.includes(u));
+  let text=raw,title='',note='';
+  if(page){try{const r=await timed('https://r.jina.ai/'+page,{headers:{Accept:'text/plain'}},20000);if(!r.ok)throw 0;const t=await r.text();if(t.length<80)throw 0;
+      title=((t.match(/^Title:\s*(.+)$/m)||[])[1]||'').trim();text=t.replace(/^(?:Title|URL Source|Published Time|Markdown Content|Warning):.*$/gm,'').replace(/!\[[^\]]*\]\([^)]*\)/g,'').slice(0,30000)+'\n'+raw.replace(page,'')}
+    catch{note=/instagram|facebook|threads|x\.com|twitter/.test(page)?"Couldn't open that post (it needs a login). Open it, copy the caption, and paste the text here.":"Couldn't read that page. Copy the text from it and paste it here."}}
+  const direct=mapsU.map(u=>{const c=coordsFromUrl(u),n=nameFromUrl(u);return n||c?{q:n||'Pinned place',why:'maps',pt:c,url:u}:null}).filter(Boolean);
+  const cands=[...direct,...extractPlaces(text).filter(c=>!direct.some(d=>sig(d.q).join()===sig(c.q).join()))];
+  if(!cands.length){out.innerHTML=`<div class="note" style="margin-top:14px">${esc(note||"Couldn't spot any place names. Paste the part of the text that lists them, one per line works best.")}</div>`;return}
+  const pt=areaPt();const res=new Array(cands.length);let next=0,done=0;const prog=()=>{const b=out.querySelector('.foot');if(b)b.textContent=`Looking up ${done} of ${cands.length}…`};
+  out.innerHTML=`<div class="foot" style="margin-top:14px">Looking up 0 of ${cands.length}…</div><div class="list"><div class="skel"></div><div class="skel"></div></div>`;
+  const worker=async()=>{while(next<cands.length){const i=next++;const c=cands[i];let p=null,score=0;
+      try{if(c.why==='maps'&&c.pt){p={id:'m:'+c.pt.lat.toFixed(5)+','+c.pt.lng.toFixed(5),name:c.q,cat:'sights',lat:c.pt.lat,lng:c.pt.lng,address:'',mapsUrl:c.url,pp:0};S.known[p.id]=p;score=1}
+        else{const r=await loadCat('search',pt,60,c.q);let best=null,bs=0;for(const x of r.items.slice(0,5)){const s=matchScore(c.q,x);if(s>bs){bs=s;best=x}}if(!best&&r.items[0]&&c.why!=='mention'){best=r.items[0];bs=.2}p=best;score=bs}}catch{}
+      res[i]={c,p,score,on:!!p&&score>=.5};done++;prog()}};
+  await Promise.all([worker(),worker(),worker()]);if($('sheet').hidden||!$('fout'))return;
+  const seen=new Set();S.found={title,items:res.filter(r=>{if(!r.p)return true;if(seen.has(r.p.id))return false;seen.add(r.p.id);return true})};drawFound(note)}
+function drawFound(note=''){const F=S.found,ok=F.items.filter(r=>r.p),miss=F.items.filter(r=>!r.p);const n=ok.filter(r=>r.on).length;
+  $('fout').innerHTML=`${note?`<div class="note" style="margin-top:14px">${esc(note)}</div>`:''}<div class="sh"><span>${ok.length} place${ok.length===1?'':'s'} found${F.title?' in '+esc(F.title.slice(0,40)):''}</span>${ok.length>1?`<button data-act="findall">${ok.every(r=>r.on)?'None':'All'}</button>`:''}</div>
+   ${ok.length?`<div class="list">${ok.map(r=>{const p=r.p,c=CAT[p.cat]||CAT.sights,i=F.items.indexOf(r);return `<div class="row plain"><button data-act="findtog" data-i="${i}" style="text-align:left;display:flex;flex-direction:row;gap:12px;align-items:center;flex:1;min-width:0;background:none;border:0;padding:0;color:inherit;font:inherit"><span class="ic" style="--c:${c.c}">${I(c.ic)}</span><span class="ct"><span class="t">${esc(p.name)}</span><span class="s">${esc([p.address,p.rating?'★ '+p.rating.toFixed(1):''].filter(Boolean).join(' · '))}</span>${r.score<.5?`<span class="m">Not sure this is "${esc(r.c.q)}"</span>`:''}</span></button><button class="star" data-act="open" data-id="${esc(p.id)}" aria-label="Details">${I('chev')}</button><span class="blue" style="opacity:${r.on?1:.25};padding-left:4px" data-act="findtog" data-i="${i}">${I('check')}</span></div>`}).join('')}</div>`:''}
+   ${miss.length?`<div class="foot">Couldn't find: ${miss.map(r=>`<a href="${esc(mapsSearch(r.c.q+', '+cfg.city.name))}" target="_blank" rel="noopener">${esc(r.c.q)}</a>`).join(', ')}</div>`:''}
+   ${ok.length?`<div class="btns"><button class="btn" data-act="findsave" ${n?'':'disabled'}>${I('star')}Save ${n||''} to Saved</button><button class="btn sec" data-act="findlist" ${n?'':'disabled'}>${I('list')}Save as a new list</button></div>`:''}`}
+function findSave(asList){const F=S.found;const picks=F.items.filter(r=>r.p&&r.on).map(r=>r.p);if(!picks.length)return;
+  if(asList){const name=(F.title||'From a post').replace(/\s*[|–-]\s*[^|–-]+$/,'').slice(0,40)||'From a post';lists.push({id:uid(),name,color:LCOL[lists.length%LCOL.length],items:picks.map(p=>({...p}))});persist();closeSheet();S.tab='saved';S.savedSeg='lists';render();toast(`New list "${name}" with ${picks.length} place${picks.length>1?'s':''}`)}
+  else{picks.forEach(p=>{if(!saved[p.id])saved[p.id]={...p,savedAt:Date.now()}});persist();closeSheet();S.tab='saved';S.savedSeg='places';render();toast(`${picks.length} place${picks.length>1?'s':''} saved`)}}
+const bookmarklet=()=>`javascript:(()=>{location.href='${appUrl()}#find='+encodeURIComponent(location.href+'\\n'+String(getSelection()).slice(0,4000))})()`;
 
 /* ---------------------------------------------------------------- offer finder (links out; offers change daily) */
 const gsite=(site,q)=>'https://www.google.com/search?q='+encodeURIComponent(`site:${site} ${q}`);
@@ -1215,7 +1417,7 @@ function render(){const v=$('view');v.innerHTML={wander:vWander,plans:vPlans,spl
 function toggleSave(id){const p=S.known[id]||saved[id];if(!p)return;if(saved[id]){delete saved[id];toast('Removed from Saved')}else{saved[id]={...p,savedAt:Date.now()};toast('Saved')}persist();
   if(!$('sheet').hidden&&$('sheet').querySelector('.ptitle'))sheetPlace(id);render()}
 async function readClip(){try{return(await navigator.clipboard.readText()).trim()}catch{toast('Paste it into the Link box instead');return''}}
-function keepGuest(){const m=S.guest&&S.guest.mine;if(!m)return;if($('gname'))m.name=$('gname').value;if($('gnote'))m.note=$('gnote').value;if($('gpaid'))m.paid=+$('gpaid').value||0}
+function keepGuest(){const m=S.guest&&S.guest.mine;if(!m)return;if($('gsug'))S.guest.sugDraft=$('gsug').value;if($('gname'))m.name=$('gname').value;if($('gnote'))m.note=$('gnote').value;if($('gpaid'))m.paid=+$('gpaid').value||0}
 document.addEventListener('click',async e=>{const gs=e.target.closest('[data-gstep]');if(gs){keepGuest();const m=S.guest.mine;m.plus=Math.max(0,Math.min(10,(+m.plus||0)+ +gs.dataset.d));renderGuest();return}
   const st=e.target.closest('[data-step]');if(st){const el=$(st.dataset.step+'v');el.textContent=Math.max(1,Math.min(50,+el.textContent+ +st.dataset.d));$('sheet')._tot?.();return}
   const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;
@@ -1271,15 +1473,15 @@ document.addEventListener('click',async e=>{const gs=e.target.closest('[data-gst
    case'ginviteplace':{const pl=S.known[id]||saved[id];after(()=>sheetGroupEdit(newGroup({title:pl.name,pp:pl.pp,venue:{...pl}})));break}
    case'gedit':{const g=groups.find(x=>x.id===id);after(()=>sheetGroupEdit(g));break}
    case'gsave':saveGroup();break;
-   case'gremove':if(b.dataset.sure){groups=groups.filter(x=>x.id!==id);persist();closeSheet();render()}else{b.dataset.sure=1;b.textContent='Tap again to delete (the link stops working)'}break;
-   case'gadd':{const e=S.gEdit;const last=e.dates[e.dates.length-1];e.dates.push({d:last?addDays(last.d,1):nextSat(),t:last?.t||'19:00'});gRedraw();break}
+   case'gremove':if(b.dataset.sure){groups=groups.filter(x=>x.id!==id);persist();closeSheet();render()}else{const g=groups.find(x=>x.id===id);b.dataset.sure=1;b.textContent=g&&g.co?'Tap again to remove it from this phone':'Tap again to delete it from this phone'}break;
+   case'gadd':{const e=S.gEdit;const last=e.dates[e.dates.length-1];e.dates.push({id:'d'+uid(),d:last?addDays(last.d,1):nextSat(),t:last?.t||'19:00'});gRedraw();break}
    case'gdel':S.gEdit[b.dataset.k].splice(+b.dataset.i,1);gRedraw();break;
    case'gpickv':{const pl=S.known[id]||saved[id]||lists.flatMap(l=>l.items).find(i=>i.id===id);if(pl&&!S.gEdit.venues.some(v=>v.id===id)){S.gEdit.venues.push({...pl});gRedraw();toast('Added '+pl.name)}break}
    case'gaddtask':addGTask();break;
    case'group':after(()=>sheetGroup(id));break;
    case'gcopy':{const g=groups.find(x=>x.id===id);const u=groupLink(g);navigator.clipboard?.writeText(u).then(()=>toast('Link copied'),()=>toast(u.slice(0,60)));break}
    case'glock':lockGroup(id);break;
-   case'gunlock':{const g=groups.find(x=>x.id===id);g.final=null;persist();if(g.live)pushGroup(g).catch(()=>{});sheetGroup(id);break}
+   case'gunlock':gChange(id,g=>{g.final=null},'Voting is open again');break;
    case'placestay':{const pl=S.known[id]||saved[id];S.stayPrefill={name:pl.name,address:pl.address,lat:pl.lat,lng:pl.lng,mapsUrl:pl.mapsUrl};const up=trips.filter(t=>t.end>=today());
      if(up.length===1)after(()=>sheetStay(up[0].id,'new'));else openSheet(`${navDone('Which trip?')}<div class="list" style="margin-top:6px">${(up.length?up:trips).map(t=>`<button class="row plain" data-act="stay" data-trip="${esc(t.id)}" data-id="new"><span class="ct"><span class="t">${esc(t.name)}</span><span class="s">${esc(fmtRange(t.start,t.end))}</span></span></button>`).join('')}</div>`);break}
    case'facts':after(()=>sheetFacts(id));break;
@@ -1290,15 +1492,16 @@ document.addEventListener('click',async e=>{const gs=e.target.closest('[data-gst
    case'sbtest':{const u=$('sburl').value.trim(),k=$('sbkey').value.trim();if(!u||!k){$('sbres').textContent='Paste the Project URL and anon key first.';break}const old=cfg.sb;cfg.sb={url:u,key:k};$('sbres').textContent='Testing…';
      try{await rpc('wl_get',{p_id:'connection-test'});$('sbres').textContent='Connected. Tap Save. New group plans will have live RSVPs and votes.'}catch(err){$('sbres').textContent=String(err.message||err)+'. Did you run the setup text?'}cfg.sb=old;break}
    case'grsvp':keepGuest();S.guest.mine.status=b.dataset.k;renderGuest();break;
-   case'gvote':{keepGuest();const m=S.guest.mine,k=b.dataset.k,i=+b.dataset.i;m[k]=m[k]||[];m[k]=m[k].includes(i)?m[k].filter(x=>x!==i):[...m[k],i];renderGuest();break}
+   case'gvote':{keepGuest();const m=S.guest.mine,k=b.dataset.k,i=b.dataset.i;m[k]=m[k]||[];m[k]=m[k].includes(i)?m[k].filter(x=>x!==i):[...m[k],i];renderGuest();break}
    case'gtask':{keepGuest();const m=S.guest.mine;m.tasks=m.tasks||[];m.tasks=m.tasks.includes(id)?m.tasks.filter(x=>x!==id):[...m.tasks,id];renderGuest();break}
    case'geta':keepGuest();S.guest.mine.eta=b.dataset.k;renderGuest();if(S.guest.mine.status&&(S.guest.mine.name||'').trim())sendGuest();break;
    case'gsend':sendGuest();break;
-   case'gics':{const g=S.guest.g,d=g.dates[g.final.d],v=g.venues[g.final.v];download(`${g.title.replace(/[^\w ]+/g,'').slice(0,40)||'plan'}.ics`,ics([{id:(S.guest.id||'v')+'-final',name:g.title+(v?' · '+v.name:''),loc:v?[v.name,v.address].filter(Boolean).join(', '):'',address:v?.address||'',lat:v?.lat??null,lng:v?.lng??null,mapsUrl:v?.mapsUrl||'',date:d.d,time:d.t||'19:00',dur:150,people:1,pp:+g.pp||0,fuel:0,driveMin:30,desc:`${g.host?'Plan by '+g.host+'. ':''}${g.notes||''}`}]),'text/calendar');break}
+   case'gics':{const g=S.guest.g,d=gD(g,g.final.d)||{},v=gV(g,g.final.v);download(`${g.title.replace(/[^\w ]+/g,'').slice(0,40)||'plan'}.ics`,ics([{id:(S.guest.id||'v')+'-final',name:g.title+(v?' · '+v.name:''),loc:v?[v.name,v.address].filter(Boolean).join(', '):'',address:v?.address||'',lat:v?.lat??null,lng:v?.lng??null,mapsUrl:v?.mapsUrl||'',date:d.d,time:d.t||'19:00',dur:150,people:1,pp:+g.pp||0,fuel:0,driveMin:30,desc:`${g.host?'Plan by '+g.host+'. ':''}${g.notes||''}`}]),'text/calendar');break}
    case'plusmenu':openSheet(`${navDone('Add')}<div class="list" style="margin-top:6px"><button class="row" data-act="tripedit" data-id="new"><span class="ic" style="--c:#007AFF">${I('suitcase')}</span><span class="ct"><span class="t">New trip</span><span class="s">Several days, stays, stops on the way</span></span><span class="chev">${I('chev')}</span></button>
      <button class="row" data-act="gnew"><span class="ic" style="--c:#34C759">${I('people')}</span><span class="ct"><span class="t">Invite friends</span><span class="s">One link: RSVP, vote, tasks, UPI chip-in</span></span><span class="chev">${I('chev')}</span></button>
      <button class="row" data-act="planday"><span class="ic" style="--c:#5856D6">${I('sparkle')}</span><span class="ct"><span class="t">Plan a day</span><span class="s">Brunch, something fun, sunset, dinner</span></span><span class="chev">${I('chev')}</span></button>
      <button class="row" data-act="addevent"><span class="ic" style="--c:#FF9F0A">${I('ticket')}</span><span class="ct"><span class="t">Add an event</span><span class="s">From a BookMyShow or District link</span></span><span class="chev">${I('chev')}</span></button>
+     <button class="row" data-act="find"><span class="ic" style="--c:#AF52DE">${I('magic')}</span><span class="ct"><span class="t">Find places in a post</span><span class="s">Instagram caption, blog link, message</span></span><span class="chev">${I('chev')}</span></button>
      <button class="row" data-act="gowander"><span class="ic" style="--c:#34C759">${I('compass')}</span><span class="ct"><span class="t">Find a place</span><span class="s">Browse in Wander, then tap Plan it</span></span><span class="chev">${I('chev')}</span></button></div>`);break;
    case'gowander':closeSheet();S.tab='wander';render();break;
    case'tripedit':after(()=>sheetTripEdit(id));break;
@@ -1356,16 +1559,48 @@ document.addEventListener('click',async e=>{const gs=e.target.closest('[data-gst
    case'sharesum':shareText(summaryText());break;
    case'splitplan':{const p=plans.find(x=>x.id===id);after(()=>sheetExpense({desc:p.name,amount:Math.round(p.spent||planTotal(p)),date:p.date,planId:p.id,people:p.people}));break}
    case'share':{const p=S.known[id]||saved[id];const u=mapsUrl(p);if(navigator.share)navigator.share({title:p.name,url:u}).catch(()=>{});else{navigator.clipboard?.writeText(u);toast('Link copied')}break}
+   case'optimize':after(()=>sheetOptimize(b.dataset.d));break;
+   case'optapply':applyOptimize();break;
+   case'gmapsday':{const d=b.dataset.d;if(b.dataset.opt&&S.opt&&S.opt.date===d){const ps=plans.filter(p=>p.date===d&&p.status!=='done').map(p=>({...p,time:S.opt.times[p.id]||p.time})).sort((x,y)=>x.time.localeCompare(y.time));const tid=(ps.find(p=>p.tripId)||{}).tripId;const o=originFor(tid,d);after(()=>sheetMaps(dayLbl(d),ps,{ordered:true,origin:{lat:o.lat,lng:o.lng,name:o.away?o.name:cfg.home.name}}))}else after(()=>mapsForDay(d));break}
+   case'tripmaps':{const t=trips.find(x=>x.id===id);const ps=plans.filter(p=>p.tripId===id).sort((x,y)=>(x.date+x.time).localeCompare(y.date+y.time));const st=(t.stays||[]).filter(s=>s.lat!=null).map(s=>({...s,cat:'stay',date:s.checkin}));after(()=>sheetMaps(t.name,[...ps,...st].sort((x,y)=>((x.date||'')+(x.time||'99')).localeCompare((y.date||'')+(y.time||'99'))),{ordered:true}));break}
+   case'listmaps':{const l=lists.find(x=>x.id===id);after(()=>sheetMaps(l.name,l.items,{}));break}
+   case'savedmaps':after(()=>sheetMaps('Saved places',Object.values(saved),{}));break;
+   case'kml':{const e=S.exp;if(!e)break;download(`${e.title.replace(/[^\w ]+/g,'').trim().slice(0,40)||'WanderPlan'}.kml`,kmlDoc(e.title,e.items,e.line),'application/vnd.google-earth.kml+xml');toast('Map file saved: import it on mymaps.google.com');break}
+   case'coplan':after(()=>sheetCoplan(id));break;
+   case'gcopyedit':{const g=groups.find(x=>x.id===id);const u=editLink(g);navigator.clipboard?.writeText(u).then(()=>toast('Edit link copied'),()=>toast(u.slice(0,60)));break}
+   case'gsopt':optimizeStops(id);break;
+   case'gsmaps':{const g=S.guest&&S.guest.g&&!groups.some(x=>x.id===id)?S.guest.g:groups.find(x=>x.id===id)||S.guest?.g;const st=(g.stops||[]);if(document.body.classList.contains('guest')){const u=gmapsDir(st.filter(s=>s.lat!=null),{})[0];if(u)window.open(u,'_blank','noopener')}else after(()=>sheetMaps(g.title,st,{ordered:true,origin:null}));break}
+   case'gsup':gChange(id,g=>{const i=g.stops.findIndex(s=>s.id===b.dataset.s);if(i>0)[g.stops[i-1],g.stops[i]]=[g.stops[i],g.stops[i-1]]});break;
+   case'gsdel':gChange(id,g=>{g.stops=g.stops.filter(s=>s.id!==b.dataset.s)},'Stop removed');break;
+   case'gsadd':{const pl=S.known[b.dataset.p];if(pl)gChange(id,g=>{g.stops=g.stops||[];if(!g.stops.some(s=>s.id===pl.id))g.stops.push(toStop(pl))},'Added '+pl.name);break}
+   case'gsaddv':gChange(id,g=>{const v=gV(g,b.dataset.v);if(v&&!g.stops.some(s=>s.id===v.id))g.stops.push(toStop(v))});break;
+   case'gsugv':case'gsugs':{const n=b.dataset.n,u=b.dataset.u,c=coordsFromUrl(u);const pl={id:'q'+uid(),name:n,mapsUrl:/^https:/.test(u)?u:'',lat:c?c.lat:null,lng:c?c.lng:null,address:'',cat:'food'};
+     gChange(id,g=>{if(a==='gsugv')g.venues.push(pl);else{g.stops=g.stops||[];g.stops.push(toStop(pl))}},a==='gsugv'?'Added to the vote':'Added as a stop');break}
+   case'gsugadd':{keepGuest();const m=S.guest.mine,v=($('gsug').value||'').trim();if(!v)break;m.sug=m.sug||[];if(m.sug.length>=5)return toast('Up to 5 suggestions');const u=(v.match(/https?:\/\/\S+/)||[''])[0];m.sug.push({name:(nameFromUrl(u)||v.replace(u,'').trim()||'Pinned place').slice(0,80),url:u});S.guest.sugDraft='';renderGuest();toast('Added. Send your reply to share it');break}
+   case'gsugdel':{keepGuest();S.guest.mine.sug.splice(+b.dataset.i,1);renderGuest();break}
+   case'find':after(()=>sheetFind());break;
+   case'findpaste':{const t=await readClip();if(t){$('fx').value=t;findGo()}else toast('Paste with a long press in the box');break}
+   case'findgo':findGo();break;
+   case'findtog':{const r=S.found.items[+b.dataset.i];r.on=!r.on;drawFound();break}
+   case'findall':{const ok=S.found.items.filter(r=>r.p);const on=!ok.every(r=>r.on);ok.forEach(r=>r.on=on);drawFound();break}
+   case'findsave':findSave(false);break;
+   case'findlist':findSave(true);break;
+   case'bmcopy':{const u=bookmarklet();navigator.clipboard?.writeText(u).then(()=>toast('Bookmark copied'),()=>toast("Couldn't copy"));break}
    case'close':closeSheet();break}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sheet').hidden)closeSheet();if(e.key==='Enter'&&e.target.matches('.row[role=button]'))e.target.click()});
 $('scrim').addEventListener('click',closeSheet);
 
 /* share-sheet / shortcut entry: #add=<link or text> */
-function handleHash(){if(/^#(join|view)=/.test(location.hash)){location.reload();return}const m=location.hash.match(/^#add=(.+)$/);if(!m)return;const t=decodeURIComponent(m[1]);history.replaceState(null,'',location.pathname);
+function handleHash(){if(/^#(join|view)=/.test(location.hash)){location.reload();return}
+  const pm=location.hash.match(/^#plan=([a-z0-9]+)\.([a-z0-9]+)\.([\w-]+)\.([\w-]+)/);if(pm){history.replaceState(null,'',location.pathname);joinAsPlanner(pm);return}
+  const fm=location.hash.match(/^#find=(.*)$/s);if(fm){let t='';try{t=decodeURIComponent(fm[1])}catch{t=fm[1]}history.replaceState(null,'',location.pathname);after(()=>sheetFind(t.trim()));return}
+  const m=location.hash.match(/^#add=(.+)$/);if(!m)return;const t=decodeURIComponent(m[1]);history.replaceState(null,'',location.pathname);
+  if(!/google\.[a-z.]+\/maps|maps\.app\.goo\.gl|goo\.gl\/maps|bookmyshow|district\.in|insider\.in|allevents|skillboxes|townscript/i.test(t)&&(t.length>80||/instagram|youtube|youtu\.be|blog|medium\.com|tripadvisor|lbb\.in|zomato\.com\/[^/]+\/collections/i.test(t))){after(()=>sheetFind(t));return}
   const u=(t.match(/https?:\/\/\S+/)||[''])[0];const isEvent=/bookmyshow|district\.in|insider\.in|allevents|skillboxes|townscript/i.test(u);
   const name=nameFromUrl(u)||t.replace(u,'').trim().split('\n')[0];if(isEvent)sheetAddEvent({link:u,name});else{S.tab='saved';render();sheetAddPlace({link:u||'',name})}}
 window.addEventListener('hashchange',handleHash);
 
+groups.forEach(gNorm);
 bootGuest().then(isGuest=>{if(!isGuest){render();refresh();handleHash()}});
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }

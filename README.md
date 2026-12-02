@@ -112,6 +112,44 @@ Each fact shows who confirmed it and when. If you've set up the shared space, yo
 - there's no stag entry;
 - the info is more than 2 months old.
 
+## 9. Best order for a day
+
+On **Plans**, any day with two or more places shows **Best order**. WanderPlan works out the order with the least driving, starting from home (or your stay on a trip) and coming back. It shows the time, km and petrol saved and the new times before you change anything.
+
+- It keeps your rhythm: brunch stays in the morning, drinks stay in the evening, no pub before noon, and nothing is moved to a time the place is closed.
+- Events keep their fixed time, and other stops are planned around them.
+- If a day is too packed (something would start after 3 AM), it tells you instead of squeezing it in.
+
+Road distances come from OpenStreetMap's free routing server, with time added for city traffic.
+
+## 10. Open in Google Maps
+
+- **Plans › Maps** on any day opens turn-by-turn directions through every stop, in order. Choose from home, a round trip back home, or from where you are now. Longer days open in parts, because Google Maps takes up to 10 stops per route.
+- **Download map file (.kml)** from any day, trip, list or your Saved places. On mymaps.google.com: Create a new map › Import › choose the file. It then shows in the Google Maps app under Saved › Maps, with pins grouped by type and the route drawn.
+
+## 11. Plan together, live
+
+Open a group plan and tap **Co-plan** to send an edit link. Co-planners can change everything with you:
+- dates, places and tasks;
+- the final pick;
+- the **Stops** for the night, for example dinner, then drinks, then dessert, with estimated times, **Best order** and **Google Maps**.
+
+Everyone's changes merge and show up on each phone within a few seconds, without refreshing. Friends with the normal invite link can't edit, but they see the stops and can **suggest a place**. You can add their suggestion to the vote or as a stop with one tap. Locking in adds every stop to your Plans and Calendar.
+
+This needs the free shared space from section 6. Nothing new to set up.
+
+## 12. Find places in a post
+
+Tap **Find places in a post** in the + menu, the Saved tab or Wander. Then paste any of these:
+- an Instagram caption;
+- a YouTube description;
+- a WhatsApp message;
+- a link to an article like "10 best cafés in Bangalore".
+
+WanderPlan picks out the place names (numbered lists, 📍 pins, @handles, headings) and finds each one on Google Maps near you. You tick the ones you want and save them to Saved or as a new list. Instagram and Facebook links need a login, so for those, paste the caption text instead.
+
+**Like a Chrome extension:** in Settings › Save places from anywhere, copy the bookmark. Add it as a bookmark in Chrome or Safari, on a computer or your iPhone. On any blog, tap the bookmark and WanderPlan opens with that page's places.
+
 ## Files
 
 ```
@@ -124,7 +162,7 @@ logo.svg              the WanderPlan logo
 
 ## Safety
 
-- The app doesn't load any code from other websites. It only sends requests to fetch data: Google's Places and Routes APIs (if you added a key), OpenStreetMap (places, routes and stops), Nominatim (finding areas), Open-Meteo (weather) and, only if you set it up, your own Supabase project (shared plans and entry facts).
+- The app doesn't load any code from other websites. It only sends requests to fetch data: Google's Places and Routes APIs (if you added a key), OpenStreetMap (places, routes and stops), Nominatim (finding areas), Open-Meteo (weather), OpenStreetMap's free routing server (best order), r.jina.ai (only when you paste an article link, to read the page) and, only if you set it up, your own Supabase project (shared plans and entry facts).
 - Your key and data never leave your phone except in those place searches. Shared plans hold only what you put in the plan and friends' replies.
 - The only permission it asks for is your location, and only when you choose **Near me** or **Use my current location**.
 
