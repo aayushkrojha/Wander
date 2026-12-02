@@ -1141,7 +1141,7 @@ async function sheetOptimize(date){
       if(p.periods&&p.periods.length&&hoursCheck(p.periods,date,m2t(t),d))pen+=900;      // closed at that time
       times[p.id]=m2t(Math.min(t,1439));drv[p.id]=Math.round(dm);prevEnd=t+d;prev=ix});
     return{times,drv,late,pen}};
-  const cur=mov.map((_,i)=>i+1),best=bestPerm(M.min,0,cur,0,o=>sched(o).pen);const A=legSum(M,0,cur,0),B=legSum(M,0,best.order,0);
+  const cur=mov.map((_,i)=>i+1);let best=bestPerm(M.min,0,cur,0,o=>sched(o).pen);const A=legSum(M,0,cur,0);if(A.min-legSum(M,0,best.order,0).min<2)best={order:cur};const B=legSum(M,0,best.order,0);
   const{times,drv,late}=sched(best.order);
   
   const same=best.order.every((ix,k)=>ix===cur[k]);const saveMin=A.min-B.min,saveKm=A.km-B.km;
