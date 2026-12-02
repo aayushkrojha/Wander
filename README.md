@@ -156,6 +156,14 @@ Distances, drive times, petrol, "leave by" times, directions, best order and Goo
 
 On a trip, future days are measured from your stay. On the day itself, they're measured from wherever you are.
 
+## Promo video
+
+Two 45-second versions of "The Friday Night Problem", with music and a voice-over:
+- [Vertical 9:16](promo/WanderPlan-promo-vertical-9x16.mp4), for Instagram Reels, Shorts and WhatsApp status
+- [Landscape 16:9](promo/WanderPlan-promo-landscape-16x9.mp4), for YouTube, laptops and presentations
+
+All venues and people in it are made up, and the music and voice were generated, so it's free to post.
+
 ## Files
 
 ```
